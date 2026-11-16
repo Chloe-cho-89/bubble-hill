@@ -11,6 +11,7 @@ import { HillRenderer } from '../world/renderer.js';
 import { bindMovement } from '../input/movement.js';
 import { drawFilm } from '../bubbles/film.js';
 import { SOAP_COLORS } from '../data/soap-colors.js';
+import { mountSoapCollection } from './soap-collection.js';
 
 function showFilmSamples(view,world,choice,time){
  const compare=choice==='compare';
@@ -62,6 +63,9 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  elements.risk?.addEventListener('change',changeRisk);
  syncMode();
  const input=bindMovement(elements,world,renderer,viewport,bubbles);
+ const soapDialog=elements['hill-soaps'];
+ const soaps=mountSoapCollection({button:elements['browse-soaps'],dialog:soapDialog,storage,
+  current:selection?{color:selection.soapColor,drops:selection.recipe}:null,world,onOpen:()=>input.clear()});
  const browse=elements['browse-shapes'],dialog=elements['hill-shapes'];
  let fitting=null;
  function closeFitting(){
@@ -150,13 +154,13 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  listenExit(elements['exit-no'],'click',stay);
  listenExit(exitDialog,'cancel',e=>{e.preventDefault();stay();});
  listenExit(elements['exit-yes'],'click',()=>{if(exitDialog.open){exitDialog.close();onExit();}});
- const stop=startLoop(dt=>{if(dialog?.open||exitDialog?.open||soundDialog?.open||photo?.open)return;input.update(dt);bubbles.update(dt);
+ const stop=startLoop(dt=>{if(dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open)return;input.update(dt);bubbles.update(dt);
   const distance=Math.hypot(world.x-HILL_EXIT.x,world.z-HILL_EXIT.z);
   if(distance>HILL_EXIT.rearm)armed=true;
   if(armed&&distance<HILL_EXIT.enter){armed=false;askExit();}
  },()=>{
   syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);
   renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));showFilmSamples(viewport,world,filmMenu?.value,bubbles.time);elements.blow?.classList.toggle('pressed',bubbles.active);elements.bearing.textContent='둘러보기 '+((Math.round(world.yaw*180/Math.PI)%360+360)%360)+'°';});
- return {world,bubbles,dispose(){abortExit.abort();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}filmMenu?.removeEventListener('change',selectFilm);elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
+ return {world,bubbles,dispose(){abortExit.abort();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}filmMenu?.removeEventListener('change',selectFilm);elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
 }
 

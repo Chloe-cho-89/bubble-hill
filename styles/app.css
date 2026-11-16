@@ -136,6 +136,25 @@ h1[tabindex="-1"]:focus { outline:none; }
 
 .soap-content > #stir-hint { min-height:32px; margin:4px 0 0; font-size:11px; line-height:16px; color:#806373; word-break:keep-all; overflow-wrap:anywhere; pointer-events:none; }
 
+/* BUB-30: a small bottle beside the film menu; the shelf never changes stage height. */
+#world #browse-soaps { display:grid; place-items:center; flex:none; width:44px; height:44px; padding:4px; }
+.soap-bottle { display:inline-block; position:relative; flex:none; width:23px; height:28px; margin-top:6px; border:1px solid #a48982; border-radius:7px 7px 9px 9px; background:linear-gradient(transparent 30%,var(--soap-ink,transparent) 31%),#fff9eb; }
+.soap-bottle::before { content:""; position:absolute; width:11px; height:7px; top:-7px; left:4px; border:1px solid #aa8b76; border-radius:3px 3px 0 0; background:#ceb294; }
+.soap-bottle::after { content:""; position:absolute; left:4px; top:7px; width:3px; height:10px; border-radius:3px; background:#ffffffaa; }
+#hill-soaps { width:min(340px,calc(100vw - 24px)); max-height:calc(100dvh - 32px); overflow:auto; padding:16px; border:1px solid #dfc6bd; border-radius:20px; background:#fbefdf; color:#65515c; }
+#hill-soaps::backdrop { background:#43364260; }
+#hill-soaps h2 { font:21px Batang,serif; margin:0 0 12px; }
+[data-soap-list] { display:grid; gap:6px; }
+.kept-soap { display:flex; gap:6px; align-items:center; }
+.kept-soap>button:first-child { flex:1; min-width:0; display:grid; grid-template-columns:30px 1fr; column-gap:8px; align-items:center; text-align:left; padding:7px 12px; font-size:13px; }
+.kept-soap .soap-bottle { grid-row:span 2; }
+.kept-soap small { font-size:11px; line-height:1.5; word-break:keep-all; }
+.kept-soap [aria-pressed=true] { border-color:#947486; background:#fffaf0; }
+#hill-soaps .remove-soap { flex:none; width:44px; height:44px; }
+[data-soap-note] { min-height:36px; font-size:12px; line-height:1.5; margin:10px 0; word-break:keep-all; }
+.soap-shelf-actions { display:flex; flex-wrap:wrap; gap:5px; }
+.soap-shelf-actions button { padding:6px 10px; font-size:12px; }
+
 /* BUB-36 r2: declare theme support but keep the original sunset palette.
    Keep this block in sync with the light palette; tests enforce parity. */
 @media (prefers-color-scheme: dark) {
@@ -197,4 +216,11 @@ footer { background:#fff4e3; }
 #start-walk:focus-visible { outline:2px solid #8a727c; }
 .update-banner { background:#fff7df; color:#68535c; }
 .soap-content > #stir-hint { color:#806373; }
+
+.soap-bottle { border:1px solid #a48982; background:linear-gradient(transparent 30%,var(--soap-ink,transparent) 31%),#fff9eb; }
+.soap-bottle::before { border:1px solid #aa8b76; background:#ceb294; }
+.soap-bottle::after { background:#ffffffaa; }
+#hill-soaps { border:1px solid #dfc6bd; background:#fbefdf; color:#65515c; }
+#hill-soaps::backdrop { background:#43364260; }
+.kept-soap [aria-pressed=true] { border-color:#947486; background:#fffaf0; }
 }
