@@ -2,7 +2,7 @@ import { sketch } from '../art/icons.js';
 import { GIFTS } from '../gifts.js';
 
 export function mountGifts(elements,book,world,blower,input,ads){
- const button=elements['gift-open'],dialog=elements['gift-room'],menu=elements['film-view'];
+ const button=elements['gift-open'],dialog=elements['gift-room'];
  if(!button||!book)return;
  const abort=new AbortController();
  const listen=(el,fn)=>el.addEventListener('click',fn,{signal:abort.signal});
@@ -22,10 +22,6 @@ export function mountGifts(elements,book,world,blower,input,ads){
   schedule();
   button.hidden=!book.data.pending;
   button.textContent='선물이 도착했어요'+(book.data.pending>1?' · '+book.data.pending+'개':'');
-  for(const option of menu.options){
-   const id=option.value;
-   if(Object.hasOwn(GIFTS,id))option.textContent=book.has(id)?GIFTS[id]+' · '+book.left(id):GIFTS[id]+' · 미리보기';
-  }
   if(book.failed)hint.textContent='선물을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.';
   else if(inspected)hint.textContent='1m 방울을 날리면 하루 쓸 수 있어요';
   else hint.textContent=[world.appearance.shapeId,world.appearance.materialId].filter(id=>book.has(id)).map(id=>GIFTS[id]+' '+book.left(id)).join(' · ');
@@ -33,9 +29,9 @@ export function mountGifts(elements,book,world,blower,input,ads){
  function equip(id){
   if(['heart','star','cat'].includes(id)){
    world.appearance.shapeId=id;
-   if(inspected)menu.value=world.appearance.materialId==='basic'?'play':world.appearance.materialId;
+
   }
-  else {world.appearance.materialId=id;menu.value=id;}
+  else {world.appearance.materialId=id;}
   inspected=null;revision++;ad.hidden=true;refresh();
  }
  function choose(){
@@ -61,7 +57,7 @@ export function mountGifts(elements,book,world,blower,input,ads){
  listen(button,choose);listen(dialog.querySelector('[data-close]'),()=>dialog.close());
  blower.onMeter=()=>{book.earn();refresh();};
  listen(ad,async()=>{const id=inspected;ad.hidden=true;if(await ads.show(id))equip(id);else refresh();});
- menu.value='play';ad.hidden=true;
+ ad.hidden=true;
  refresh();
  for(const event of ['pageshow','focus'])globalThis.window?.addEventListener?.(event,refresh,{signal:abort.signal});
  globalThis.document?.addEventListener?.('visibilitychange',refresh,{signal:abort.signal});

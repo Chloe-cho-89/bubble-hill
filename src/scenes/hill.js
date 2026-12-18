@@ -10,30 +10,9 @@ import { startLoop } from '../core/loop.js';
 import { HillWorld } from '../world/hill-world.js';
 import { HillRenderer } from '../world/renderer.js';
 import { bindMovement } from '../input/movement.js';
-import { drawFilm } from '../bubbles/film.js';
-import { SOAP_COLORS } from '../data/soap-colors.js';
+import { mountEffectCard } from './walk-cards.js';
 import { mountSoapCollection } from './soap-collection.js';
 
-function showFilmSamples(view,world,choice,time){
- const compare=choice==='compare';
- const materials={aurora:'오로라',glitter:'블링블링',slime:'슬라임'};
- if(!compare && !Object.hasOwn(materials,choice))return;
- const color=world.appearance.baseColor;
- const samples=compare?[
-  ['투명',null,'soft','basic'],
-  ['A · 선명',color??SOAP_COLORS.find(c=>c.id==='peach').color,'soft','basic'],
-  ['B · 더 진하게',color??SOAP_COLORS.find(c=>c.id==='peach').color,'bold','basic']
- ]:[[materials[choice]+' · 미리보기',color,world.strength,choice]];
- const ctx=view.ctx,r=Math.min(32,view.width*.074,view.height*.085);
- samples.forEach(([label,ink,strength,material],i)=>{
-  ctx.save();
-  ctx.translate(view.width*(i+1)/(samples.length+1),view.height*.40);
-  drawFilm(ctx,r,ink,strength,material,time);
-  ctx.textAlign='center';ctx.font='bold 12px sans-serif';
-  ctx.lineWidth=3;ctx.strokeStyle='#fff5e4';ctx.strokeText(label,0,r+15);
-  ctx.fillStyle='#5d4652';ctx.fillText(label,0,r+15);ctx.restore();
- });
-}
 export function syncModeDescription(element,mode) {
  if(element)element.textContent=mode==='single'?'꾹 불고, 터지기 전에 놓아요':'방울로 하늘을 마음껏 채워 봐요';
 }
@@ -56,13 +35,6 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   for(const button of elements.mode?.querySelectorAll?.('[data-mode]')??[])button.setAttribute('aria-pressed',String(button.dataset.mode===bubbles.mode));
   syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);
  };
- const filmMenu=elements['film-view'];
- const selectFilm=()=>{
-  gifts?.select(filmMenu.value);
-  if(['soft','bold'].includes(filmMenu.value))world.strength=filmMenu.value;
-  elements.canvas.focus();
- };
- filmMenu?.addEventListener('change',selectFilm);
  const help=elements['walk-help'];
  let helpTimer;
  if(help){
@@ -79,6 +51,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  syncMode();
  const input=bindMovement(elements,world,renderer,viewport,bubbles);
  const gifts=mountGifts(elements,book,world,bubbles,input,selection?.giftAds);
+ const effects=mountEffectCard(elements,world,book,gifts,input,selection?.giftAds);
  const soapDialog=elements['hill-soaps'];
  const soaps=mountSoapCollection({button:elements['browse-soaps'],dialog:soapDialog,storage,
   current:selection?{color:selection.soapColor,drops:selection.recipe}:null,world,onOpen:()=>input.clear()});
@@ -95,7 +68,11 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   form.removeAttribute('id');form.hidden=false;
   form.querySelector('h1').textContent='산책 중 틀 보기';
   form.querySelector('#shape-enter').textContent='동그라미 착용 · 산책 계속';
-  dialog.append(form);
+  const dismiss=document.createElement('button');
+  dismiss.className='tool-x';dismiss.textContent='×';dismiss.setAttribute('aria-label','틀 보기 닫기');
+  dismiss.onclick=()=>dialog.close();
+  form.querySelector('#shape-enter').classList.add('walk-primary');
+  dialog.append(dismiss,form);
   // Scope the reused fitting controls to this dialog, with unique document IDs.
   const heading=form.querySelector('h1');
   heading.id='hill-shape-title';form.setAttribute('aria-labelledby',heading.id);
@@ -179,16 +156,17 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  }
  function stay(){armed=false;exitDialog.close();elements.canvas.focus();}
  listenExit(elements['ask-exit'],'click',askExit);
+ listenExit(exitDialog?.querySelector?.('[data-dismiss]'),'click',stay);
  listenExit(elements['exit-no'],'click',stay);
  listenExit(exitDialog,'cancel',e=>{e.preventDefault();stay();});
  listenExit(elements['exit-yes'],'click',()=>{if(exitDialog.open){exitDialog.close();onExit();}});
- const stop=startLoop(dt=>{if(selection?.giftAds?.busy||elements['gift-room']?.open||dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open)return;input.update(dt);bubbles.update(dt);
+ const stop=startLoop(dt=>{if(selection?.giftAds?.busy||elements['gift-room']?.open||elements['effect-room']?.open||dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open)return;input.update(dt);bubbles.update(dt);
   const distance=Math.hypot(world.x-HILL_EXIT.x,world.z-HILL_EXIT.z);
   if(distance>HILL_EXIT.rearm)armed=true;
   if(armed&&distance<HILL_EXIT.enter){armed=false;askExit();}
  },()=>{
   syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);
-  renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));showFilmSamples(viewport,world,book?.has(filmMenu?.value)?null:filmMenu?.value,bubbles.time);elements.blow?.classList.toggle('pressed',bubbles.active);});
- return {world,bubbles,dispose(){clearTimeout(helpTimer);abortExit.abort();gifts?.dispose();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}filmMenu?.removeEventListener('change',selectFilm);elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
+  renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));elements.blow?.classList.toggle('pressed',bubbles.active);});
+ return {world,bubbles,dispose(){clearTimeout(helpTimer);abortExit.abort();gifts?.dispose();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}effects?.dispose();elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
 }
 

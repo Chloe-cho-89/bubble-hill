@@ -24,7 +24,7 @@ for(const color of SOAP_COLORS){
 const byId=id=>document.getElementById(id);
 import { bottleMarkup,sketch } from './art/icons.js';
 for(const slot of document.querySelectorAll('[data-icon]'))slot.innerHTML=sketch(slot.dataset.icon);
-const elements=Object.fromEntries(['gift-open','gift-room','gift-hint','gift-ad','canvas','stick','knob','left','right','walk-help','blow','mode','mode-description','records','bubble-notice','single-panel','risk','film-view','camera-shot','photo-room','open-sound','sound-settings','browse-shapes','hill-shapes','browse-soaps','hill-soaps','ask-exit','exit-no','exit-yes','exit-confirm'].map(id=>[id,byId(id)]));
+const elements=Object.fromEntries(['gift-open','gift-room','gift-hint','gift-ad','canvas','stick','knob','left','right','walk-help','blow','mode','mode-description','records','bubble-notice','single-panel','risk','film-view','effect-room','camera-shot','photo-room','open-sound','sound-settings','browse-shapes','hill-shapes','browse-soaps','hill-soaps','ask-exit','exit-no','exit-yes','exit-confirm'].map(id=>[id,byId(id)]));
 const state=createGameState();let hill=null,soap=null,shapeScene=null;
 const selectRoot=byId('character-select'),soapRoot=byId('soap-making'),hillRoot=byId('world');
 let storage=null;
@@ -36,15 +36,8 @@ window.addEventListener('bubble-hill:first-gesture', () => audio.start(), {once:
 document.addEventListener('visibilitychange', () => audio.setVisible(!document.hidden&&!state.giftAds.busy));
 window.addEventListener('pagehide', () => audio.setVisible(false));
 window.addEventListener('pageshow', () => audio.setVisible(!document.hidden&&!state.giftAds.busy));
-const settingsDialog = byId('sound-settings');
-for (const [id, key] of [['music-enabled','music'], ['effects-enabled','effects']]) {
-  const toggle = byId(id);
-  toggle.checked = audio.settings[key];
-  toggle.addEventListener('change', () => audio.configure({[key]:toggle.checked}));
-}
-const track = byId('music-track');
-track.value = audio.settings.track;
-track.addEventListener('change', () => audio.configure({track:track.value}));
+import { setupSoundCard } from './scenes/walk-cards.js';
+setupSoundCard(byId('sound-settings'),audio);
 const lastVisit=readVisit(storage);
 if(lastVisit && document.querySelectorAll('input[name="character"]').length && ['cloud','peach'].includes(lastVisit.characterId))state.characterId=lastVisit.characterId;
 let selection, title;
