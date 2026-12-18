@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>언덕 위의 비눗방울 · 산책과 불기</title><meta name="theme-color" content="#fff4e3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="언덕 위의 비눗방울"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icons/icon-192.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="stylesheet" href="styles/app.css"></head><body>
 <section id="title-screen" aria-labelledby="game-title">
 <div class="update-banner" data-update-banner hidden><span>새 산책이 도착했어요</span><button type="button" data-update-reload>새로 열기</button></div><div class="title-scenery" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="ridge far"></i><i class="ridge middle"></i><i class="ridge near"></i><i class="film b1"></i><i class="film b2"></i><i class="film b3"></i></div>
-<div class="title-copy"><h1 id="game-title">언덕 위의 비눗방울</h1><p id="tap-hint">톡 눌러 시작</p><small id="title-notice" role="status"></small><small id="offline-status" role="status"></small><div id="install-area" hidden><button id="install-app" type="button" hidden>앱으로 설치</button><small id="install-help" hidden></small></div></div>
+<div class="title-copy"><h1 id="game-title">언덕 위의 비눗방울</h1><p id="tap-hint">톡 눌러 시작</p><small id="title-notice" role="status"></small><small id="offline-status" role="status"></small></div>
 <button id="start-walk" type="button" aria-labelledby="game-title tap-hint"></button></section>
 <section id="character-select" hidden aria-labelledby="choose-title">
 <div class="selection-wrap"><small class="eyebrow">언덕 위의 비눗방울</small><h1 id="choose-title" tabindex="-1">오늘은 누구와 걸을까요?</h1><p class="selection-intro">마음에 드는 친구를 골라주세요.</p>
@@ -27,12 +27,12 @@
 <label for="music-track">산책 음악 <select id="music-track"><option value="dusk">노을에 머물다</option><option value="meadow">풀잎 사이로</option></select></label>
 <label><input type="checkbox" id="effects-enabled"> 효과음</label>
 <form method="dialog"><button>닫기</button></form></dialog>
-<dialog id="photo-room" aria-labelledby="photo-title"><h2 id="photo-title">언덕에서 담은 순간</h2><img id="photo-image" alt="방금 담은 언덕 풍경"><p id="photo-note" role="status"></p><div><a id="photo-save" download="언덕-위의-비눗방울.png">사진 저장</a> <button id="photo-share" hidden>공유</button> <button id="photo-close">닫기</button></div></dialog>
+<dialog id="photo-room" aria-labelledby="photo-title"><h2 id="photo-title">언덕에서 담은 순간</h2><img id="photo-image" alt="방금 담은 언덕 풍경"><p id="photo-note" role="status"></p><div><a hidden id="photo-save" download="언덕-위의-비눗방울.png">사진 저장</a> <button id="photo-share" hidden>공유</button> <button id="photo-close">닫기</button></div></dialog>
 <dialog id="exit-confirm" aria-labelledby="exit-title"><h2 id="exit-title">언덕을 나갈까요?</h2><p>캐릭터와 비눗물, 틀을 기억해 둘게요.</p><button id="exit-no" autofocus>아니요</button> <button id="exit-yes">네</button></dialog>
 <dialog id="hill-soaps" aria-labelledby="hill-soap-title">
-<h2 id="hill-soap-title">산책에 담아 둔 색</h2><div data-soap-list></div>
+<button type="button" data-soap-dismiss aria-label="비눗물 도구판 닫기">×</button><h2 id="hill-soap-title">산책에 담아 둔 색</h2><div data-soap-list></div>
 <p data-soap-note role="status" aria-live="polite"></p>
-<div class="soap-shelf-actions"><button type="button" data-soap-save>이 색 간직하기</button><button type="button" data-soap-edit hidden>병 편집</button><button type="button" data-soap-cancel hidden>교체 취소</button><button type="button" data-soap-close>닫기</button></div>
+<div class="soap-shelf-actions"><button type="button" data-soap-save>이 색 간직하기</button><button type="button" data-soap-edit hidden>병 지우기</button><button type="button" data-soap-cancel hidden>교체 취소</button><button type="button" data-soap-close>닫기</button></div>
 </dialog>
 <dialog id="hill-shapes" aria-label="산책 중 틀 보기"></dialog><dialog id="gift-room" aria-labelledby="gift-title"><h2 id="gift-title">오늘의 선물</h2><p role="status"></p><div></div><button data-close>나중에 고를게요</button></dialog>
 <main id="world" hidden>
@@ -42,6 +42,6 @@
 <div class="controls"><div id="stick" role="group" aria-label="이동 방향 패드"><div id="knob"></div><span aria-hidden="true">걷기</span></div></div>
 <button id="camera-shot" type="button" aria-label="산책 사진 찍기" aria-haspopup="dialog">📷</button><button id="mode" aria-label="불기 방식 바꾸기">연속</button><button id="blow" aria-label="비눗방울 불기, 길게 누르면 크게">후— ◯</button>
 </section>
-<footer><p id="mode-description">방울로 하늘을 마음껏 채워 봐요</p><p>바닥을 톡 눌러 걷고, 둘러보고, 꾹 눌러 비눗방울을 불어보세요.</p><button id="gift-open" hidden aria-haspopup="dialog">선물이 도착했어요</button><span id="gift-hint" role="status"></span><button hidden id="gift-ad">광고 보고 하루 쓰기</button><small id="pc-hint">방향 패드 / WASD 이동 · ← → 회전 · Space 불기</small></footer>
+<footer><p id="mode-description">방울로 하늘을 마음껏 채워 봐요</p><p>바닥을 톡 눌러 걷고, 둘러보고, 꾹 눌러 비눗방울을 불어보세요.</p><button id="gift-open" hidden aria-haspopup="dialog">선물이 도착했어요</button><span id="gift-hint" role="status"></span><button hidden id="gift-ad">광고 보고 하루 쓰기</button></footer>
 </main><script type="module" src="src/main.js"></script></body></html>
 

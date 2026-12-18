@@ -108,11 +108,7 @@ button, select, input, textarea, option { color-scheme: light; }
 #offline-status { display:block; margin-top:10px; font-size:11px; color:#806b70; }
 .title-copy { position:relative; z-index:2; }
 #start-walk { z-index:1; }
-#install-area { margin-top:20px; pointer-events:none; }
-#install-app { min-width:44px; min-height:44px; padding:10px 18px; font-size:13px; touch-action:manipulation; pointer-events:auto; }
-#install-help { display:inline-block; max-width:100%; font-size:12px; line-height:1.6; pointer-events:auto; }
 h1[tabindex="-1"]:focus { outline:none; }
-@media (any-pointer:coarse) { #pc-hint { display:none; } }
 #records { position:absolute; left:12px; top:84px; max-width:calc(100% - 24px); min-height:44px; padding:6px 12px; font-size:12px; white-space:nowrap; color:#806373; background:#fff8e8e8; touch-action:manipulation; }
 #records.new-record { animation:record-glimmer .8s ease-in-out infinite; }
 @keyframes record-glimmer { 35% { color:#aa6487; text-shadow:0 0 8px #e4a6c8; } }
@@ -120,7 +116,6 @@ h1[tabindex="-1"]:focus { outline:none; }
 
 #bubble-notice { position:absolute; left:12px; right:12px; top:132px; text-align:center; font-size:13px; color:#806373; pointer-events:none; text-shadow:0 1px 3px #fff8e8; }
 #bubble-notice.new-record { animation:record-glimmer .8s ease-in-out infinite; }
-#install-help { white-space:pre-line; word-break:keep-all; overflow-wrap:normal; }
 #start-walk:focus { outline:none; }
 #start-walk:focus-visible { outline:2px solid #8a727c; outline-offset:-5px; }
 #title-screen[data-input="touch"] #start-walk:focus-visible { outline:none; }
@@ -164,16 +159,24 @@ h1[tabindex="-1"]:focus { outline:none; }
 #gift-room div { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px; }
 #gift-room button,#gift-open,#gift-ad { font-size:13px; padding:6px 12px; word-break:keep-all; }
 #gift-hint:not(:empty) { display:block; font-size:12px; line-height:18px; word-break:keep-all; }
-#world footer:has(#gift-open:not([hidden])) p,#world footer:has(#gift-hint:not(:empty)) p:nth-child(2),#world footer:has(#gift-open:not([hidden])) small { display:none; }
-#world footer:has(#gift-open:not([hidden])) { padding:4px 8px; }
 @media(max-width:360px){
  #world .hill-tools {gap:5px;}
  #world .film-menu select {width:32vw;min-width:0;}
- #world footer:has(#gift-hint:not(:empty)) {padding:4px 8px;}
- #world footer:has(#gift-hint:not(:empty)) small {display:none;}
  #gift-room button {padding:6px;}
 }
 @media(min-width:571px) and (max-width:720px){#world header {grid-template-columns:1fr auto;} #world .hill-tools {grid-row:2;grid-column:1/-1;} #world .hill-actions {grid-column:2;grid-row:1;} }
+/* Stable stage height across walking, pending, redeemed and expired gifts. */
+#world footer { height:84px; padding:5px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+#world footer>* { flex:none; }
+#world footer:has(#gift-open:not([hidden])) p,
+#world footer:has(#gift-hint:not(:empty)) p:nth-child(2) {display:none;}
+#world #gift-hint {max-width:100%;line-height:17px;}
+#world footer:has(#gift-ad:not([hidden])) {overflow:auto;justify-content:start;}
+#photo-image { -webkit-touch-callout:default; user-select:auto; touch-action:auto; }
+#hill-soaps [data-soap-dismiss] {position:absolute;right:8px;top:8px;width:44px;height:44px;padding:0;}
+#hill-soaps h2 {padding-right:44px;min-height:32px;}
+#hill-soaps .soap-shelf-actions {justify-content:center;}
+#hill-soaps [data-soap-close] {max-width:100%;word-break:keep-all;}
 /* BUB-36 r2: declare theme support but keep the original sunset palette.
    Keep this block in sync with the light palette; tests enforce parity. */
 @media (prefers-color-scheme: dark) {

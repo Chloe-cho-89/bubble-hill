@@ -127,13 +127,24 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
     elements.canvas.toBlob(blob=>{
      if(capture !== photoSequence || !photo.open || abortExit.signal.aborted)return;
      if(!blob){note.textContent='사진을 담지 못했어요. 다시 시도해 주세요.';return;}
-     photoURL=URL.createObjectURL(blob);
-     image.src=photoURL;save.href=photoURL;save.hidden=false;
+     const help=photoSaveHint(navigator);
+     if(help){
+      // Use the captured PNG itself, independent of WebView blob download support.
+      const reader=new FileReader();
+      reader.onload=()=>{
+       if(capture!==photoSequence||!photo.open||abortExit.signal.aborted)return;
+       image.src=reader.result;note.textContent=help;
+      };
+      reader.onerror=()=>{if(capture===photoSequence&&photo.open)note.textContent='사진을 담지 못했어요. 다시 시도해 주세요.';};
+      reader.readAsDataURL(blob);
+     }else{
+      photoURL=URL.createObjectURL(blob);
+      image.src=photoURL;save.href=photoURL;save.hidden=false;note.textContent='';
+     }
      save.download='언덕-위의-비눗방울-'+Date.now()+'.png';
-     note.textContent=photoSaveHint(navigator);
-     if(typeof File==='function' && navigator.canShare){
+     if(typeof File==='function' && navigator.share && navigator.canShare){
       photoFile=new File([blob],save.download,{type:'image/png'});
-      share.hidden=!navigator.canShare({files:[photoFile]});
+      try{share.hidden=!navigator.canShare({files:[photoFile]});}catch{share.hidden=true;}
      }
     },'image/png');
    } catch {note.textContent='사진을 담지 못했어요. 다시 시도해 주세요.';}
@@ -141,7 +152,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   });
   listenExit(share,'click',async()=>{
    try { await navigator.share({files:[photoFile],title:'언덕 위의 비눗방울'}); }
-   catch(error){if(error.name!=='AbortError')note.textContent='사진을 저장한 뒤 공유해 주세요.';}
+   catch(error){if(error.name!=='AbortError')note.textContent=photoSaveHint(navigator)||'사진을 저장한 뒤 공유해 주세요.';}
   });
   listenExit(photo.querySelector('#photo-close'),'click',()=>photo.close());
   listenExit(photo,'close',()=>{photoSequence++;clearPhoto();});

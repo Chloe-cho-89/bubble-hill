@@ -7,8 +7,18 @@ export function mountGifts(elements,book,world,blower,input,ads){
  const listen=(el,fn)=>el.addEventListener('click',fn,{signal:abort.signal});
  const list=dialog.querySelector('div'),status=dialog.querySelector('p'),hint=elements['gift-hint'];
  const ad=elements['gift-ad'];
- let inspected=null,revision=0;
+ let inspected=null,revision=0,timer;
+ function schedule(){
+  clearTimeout(timer);
+  const now=book.now();
+  const remaining=Object.values(book.data.until).map(end=>end-now).filter(ms=>ms>0);
+  if(!remaining.length)return;
+  // Align with the next displayed minute, including the instant the lease ends.
+  timer=setTimeout(refresh,Math.min(...remaining.map(ms=>ms%60000||60000)));
+ }
  function refresh(){
+  if(abort.signal.aborted)return;
+  schedule();
   button.hidden=!book.data.pending;
   button.textContent='선물이 도착했어요'+(book.data.pending>1?' · '+book.data.pending+'개':'');
   for(const option of menu.options){
@@ -50,7 +60,8 @@ export function mountGifts(elements,book,world,blower,input,ads){
  listen(ad,async()=>{const id=inspected;ad.hidden=true;if(await ads.show(id))equip(id);else refresh();});
  menu.value='play';ad.hidden=true;
  refresh();
- const timer=setInterval(refresh,30000);
+ for(const event of ['pageshow','focus'])globalThis.window?.addEventListener?.(event,refresh,{signal:abort.signal});
+ globalThis.document?.addEventListener?.('visibilitychange',refresh,{signal:abort.signal});
  return {
   select(id){
    const token=++revision;ad.hidden=true;inspected=null;
@@ -63,6 +74,6 @@ export function mountGifts(elements,book,world,blower,input,ads){
    refresh();
   },
   refresh,
-  dispose(){ad.hidden=true;clearInterval(timer);revision++;abort.abort();blower.onMeter=null;if(dialog.open)dialog.close();list.replaceChildren();book.endWalk();}
+  dispose(){ad.hidden=true;clearTimeout(timer);revision++;abort.abort();blower.onMeter=null;if(dialog.open)dialog.close();list.replaceChildren();book.endWalk();}
  };
 }

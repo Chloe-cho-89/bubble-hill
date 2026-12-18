@@ -83,6 +83,5 @@ showTitle();
 window.addEventListener('pagehide',e=>{if(!e.persisted){title?.dispose();selection?.dispose();soap?.dispose();shapeScene?.dispose();hill?.dispose();}});
 
 
-import { registerPwa, setupInstall } from './pwa.js';
-setupInstall();
+import { registerPwa } from './pwa.js';
 registerPwa();

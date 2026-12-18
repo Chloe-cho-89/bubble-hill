@@ -8,6 +8,7 @@ export function mountSoapCollection({button,dialog,storage,current,world,onOpen=
  const list=dialog.querySelector('[data-soap-list]'),note=dialog.querySelector('[data-soap-note]');
  const save=dialog.querySelector('[data-soap-save]'),edit=dialog.querySelector('[data-soap-edit]');
  const cancel=dialog.querySelector('[data-soap-cancel]'),close=dialog.querySelector('[data-soap-close]');
+ const dismiss=dialog.querySelector('[data-soap-dismiss]');
  let editing=false,replacing=false;
  const listen=(el,type,fn)=>el.addEventListener(type,fn,{signal:abort.signal});
  function bottleIcon(color){
@@ -35,7 +36,7 @@ export function mountSoapCollection({button,dialog,storage,current,world,onOpen=
    const detail=doc.createElement('small');detail.textContent=soapDescription(soap);choice.append(caption,detail);
    choice.addEventListener('click',()=>{
     if(replacing){const result=collection.keep(key);replacing=false;render();save.focus();notifySave(result);}
-    else {collection.select(key);syncColor();render(key);note.textContent='다음 방울부터 이 색으로 불어요.';}
+    else {collection.select(key);close.textContent='언덕으로 돌아가기';syncColor();render(key);note.textContent='다음 방울부터 이 색으로 불어요.';}
    });
    row.append(choice);
    if(editing&&key!=='current'){
@@ -47,14 +48,15 @@ export function mountSoapCollection({button,dialog,storage,current,world,onOpen=
    if(focusKey===key)choice.focus();
   }
   save.hidden=replacing||editing;edit.hidden=replacing||collection.kept.length===0;
-  edit.textContent=editing?'편집 마치기':'병 편집';edit.setAttribute('aria-pressed',String(editing));
+  edit.textContent=editing?'지우기 끝':'병 지우기';edit.setAttribute('aria-pressed',String(editing));
   cancel.hidden=!replacing;
  }
  function notifySave(result){note.textContent={saved:'이 색을 간직했어요.',exists:'이미 간직한 색이에요.',failed:'이 기기에 색을 저장하지 못했어요.',invalid:'이 색을 간직하지 못했어요.'}[result]??'';}
- listen(button,'click',()=>{if(dialog.open)return;onOpen();editing=false;replacing=false;note.textContent='';render();dialog.showModal();button.setAttribute('aria-expanded','true');});
+ listen(button,'click',()=>{if(dialog.open)return;onOpen();close.textContent='닫기';editing=false;replacing=false;note.textContent='';render();dialog.showModal();button.setAttribute('aria-expanded','true');});
  listen(save,'click',()=>{const result=collection.keep();if(result==='full'){replacing=true;render();note.textContent='바꿀 병을 골라 주세요. 취소하면 그대로 두어요.';cancel.focus();}else{render();notifySave(result);}});
  listen(edit,'click',()=>{editing=!editing;render();note.textContent='';if(edit.hidden)close.focus();});
  listen(cancel,'click',()=>{replacing=false;render();note.textContent='간직한 병을 그대로 두었어요.';save.focus();});
+ if(dismiss)listen(dismiss,'click',()=>dialog.close());
  listen(close,'click',()=>dialog.close());
  listen(dialog,'close',()=>{editing=false;replacing=false;button.setAttribute('aria-expanded','false');button.focus();});
  syncColor();
