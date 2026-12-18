@@ -1,3 +1,4 @@
+import { GiftBook, GiftAds } from './gifts.js';
 import { HillAudio } from './audio/player.js';
 import { mountTitle } from './scenes/title.js';
 import { mountShapeSelect } from './scenes/shape-select.js';
@@ -23,16 +24,18 @@ for(const color of SOAP_COLORS){
 const byId=id=>document.getElementById(id);
 import { doorIcon } from "./art/placeholder.js";
 byId("door-icon").textContent=doorIcon;
-const elements=Object.fromEntries(['canvas','stick','knob','left','right','bearing','blow','mode','mode-description','records','bubble-notice','single-panel','risk','film-view','camera-shot','photo-room','open-sound','sound-settings','browse-shapes','hill-shapes','browse-soaps','hill-soaps','ask-exit','exit-no','exit-yes','exit-confirm'].map(id=>[id,byId(id)]));
+const elements=Object.fromEntries(['gift-open','gift-room','gift-hint','gift-ad','canvas','stick','knob','left','right','bearing','blow','mode','mode-description','records','bubble-notice','single-panel','risk','film-view','camera-shot','photo-room','open-sound','sound-settings','browse-shapes','hill-shapes','browse-soaps','hill-soaps','ask-exit','exit-no','exit-yes','exit-confirm'].map(id=>[id,byId(id)]));
 const state=createGameState();let hill=null,soap=null,shapeScene=null;
 const selectRoot=byId('character-select'),soapRoot=byId('soap-making'),hillRoot=byId('world');
 let storage=null;
 try{storage=window.localStorage;}catch{}
+state.gifts=new GiftBook(storage);
 const audio = new HillAudio(storage);
+state.giftAds=new GiftAds(state.gifts,state.adProvider,audio);
 window.addEventListener('bubble-hill:first-gesture', () => audio.start(), {once:true});
-document.addEventListener('visibilitychange', () => audio.setVisible(!document.hidden));
+document.addEventListener('visibilitychange', () => audio.setVisible(!document.hidden&&!state.giftAds.busy));
 window.addEventListener('pagehide', () => audio.setVisible(false));
-window.addEventListener('pageshow', () => audio.setVisible(!document.hidden));
+window.addEventListener('pageshow', () => audio.setVisible(!document.hidden&&!state.giftAds.busy));
 const settingsDialog = byId('sound-settings');
 for (const [id, key] of [['music-enabled','music'], ['effects-enabled','effects']]) {
   const toggle = byId(id);

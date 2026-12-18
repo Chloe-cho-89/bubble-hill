@@ -1,0 +1,91 @@
+export const GIFT_RULES=Object.freeze({hours:24,meterLimit:1,adLimit:3,key:'bubble-hill.gifts.v1'});
+export const GIFTS=Object.freeze({aurora:'오로라',glitter:'블링블링',slime:'슬라임',heart:'하트',star:'별',cat:'고양이'});
+const giftIds=Object.keys(GIFTS);
+function localDay(ms){
+ const d=new Date(ms);
+ return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+}
+export class GiftBook {
+ constructor(storage,now=Date.now,rules=GIFT_RULES){
+  this.storage=storage;this.now=now;this.rules=rules;this.walk=new Set();
+  this.raw=null;this.data={day:0,meter:0,ads:0,pending:0,until:{},receipts:[]};
+  try{
+   this.raw=storage?.getItem(rules.key)??null;
+   const d=JSON.parse(this.raw);
+   if(!d||![d.day,d.meter,d.ads,d.pending].every(n=>Number.isSafeInteger(n)&&n>=0&&n<100000000))return;
+   if(d.meter>rules.meterLimit||d.ads>rules.adLimit||d.pending>100000||
+      !d.until||typeof d.until!=='object'||Array.isArray(d.until)||!Array.isArray(d.receipts))return;
+   const year=Math.floor(d.day/10000),month=Math.floor(d.day/100)%100;
+   if(localDay(new Date(year,month-1,d.day%100).getTime())!==d.day)return;
+   this.data.day=d.day;this.data.meter=d.meter;this.data.ads=d.ads;this.data.pending=d.pending;
+   this.data.receipts=d.receipts.filter(x=>typeof x==='string'&&x.length<=128);
+   for(const id of giftIds){
+    const end=d.until?.[id];
+    if(Number.isSafeInteger(end)&&end>now()&&end<=now()+rules.hours*3600000)this.data.until[id]=end;
+   }
+  }catch{}
+ }
+ daily(){
+  const day=localDay(this.now());
+  return this.data.day===day?this.data:{...this.data,day,meter:0,ads:0};
+ }
+ commit(next){
+  try{
+   if((this.storage.getItem(this.rules.key)??null)!==this.raw)throw Error('stale gift data');
+   const raw=JSON.stringify(next);
+   this.storage.setItem(this.rules.key,raw);this.raw=raw;this.failed=false;
+  }
+  catch{this.failed=true;return false;}
+  this.data=next;return true;
+ }
+ startWalk(){this.inWalk=true;this.walk=new Set(giftIds.filter(id=>this.data.until[id]>this.now()));}
+ endWalk(){this.inWalk=false;this.walk.clear();}
+ has(id){return giftIds.includes(id)&&(this.walk.has(id)||this.data.until[id]>this.now());}
+ left(id){
+  if(!this.has(id))return '';
+  const m=Math.ceil((this.data.until[id]-this.now())/60000);
+  return m<=0?'이번 산책까지':m>=60?Math.floor(m/60)+'시간 남음':m+'분 남음';
+ }
+ earn(){
+  const d=this.daily();
+  if(d.meter>=this.rules.meterLimit)return false;
+  return this.commit({...d,meter:d.meter+1,pending:d.pending+1});
+ }
+ grant(id,receipt=null){
+  const d=this.daily(),ad=receipt!==null;
+  if(!giftIds.includes(id)||this.has(id))return false;
+  if(ad?(!this.canAd()||typeof receipt!=='string'||!receipt||receipt.length>128||d.receipts.includes(receipt)):!d.pending)return false;
+  const until={...d.until,[id]:this.now()+this.rules.hours*3600000};
+  const next=ad?{...d,until,ads:d.ads+1,receipts:[...d.receipts,receipt]}:{...d,until,pending:d.pending-1};
+  if(!this.commit(next))return false;
+  if(this.inWalk)this.walk.add(id);
+  return true;
+ }
+ canAd(){return this.daily().ads<this.rules.adLimit;}
+}
+
+// Provider.show resolves at close/failure. Only the reward callback carries a receipt.
+export class GiftAds {
+ constructor(book,provider,audio){Object.assign(this,{book,provider,audio});}
+ async prepare(id){
+  const request=this.request=Symbol();this.ready=null;
+  try{
+   if(!this.busy&&giftIds.includes(id)&&!this.book.has(id)&&this.book.canAd()&&await this.provider?.available()&&await this.provider.preload()&&request===this.request)this.ready=id;
+  }catch{}
+  return this.ready===id;
+ }
+ async show(id){
+  if(!this.ready||this.ready!==id||this.busy||!this.book.canAd()||this.book.has(id))return false;
+  this.ready=null;this.busy=true;
+  let rewarded=false,closed=false;
+  try{
+   this.audio?.setVisible(false);
+   await this.provider.show({reward:receipt=>{
+    if(!closed&&!rewarded&&typeof receipt==='string')rewarded=this.book.grant(id,receipt);
+   },close:()=>{closed=true;},fail:()=>{closed=true;}});
+  }catch{}finally{
+   closed=true;this.busy=false;this.audio?.setVisible(!globalThis.document?.hidden);
+  }
+  return rewarded;
+ }
+}

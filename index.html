@@ -34,13 +34,14 @@
 <p data-soap-note role="status" aria-live="polite"></p>
 <div class="soap-shelf-actions"><button type="button" data-soap-save>이 색 간직하기</button><button type="button" data-soap-edit hidden>병 편집</button><button type="button" data-soap-cancel hidden>교체 취소</button><button type="button" data-soap-close>닫기</button></div>
 </dialog>
-<dialog id="hill-shapes" aria-label="산책 중 틀 보기"></dialog><main id="world" hidden>
+<dialog id="hill-shapes" aria-label="산책 중 틀 보기"></dialog><dialog id="gift-room" aria-labelledby="gift-title"><h2 id="gift-title">오늘의 선물</h2><p role="status"></p><div></div><button data-close>나중에 고를게요</button></dialog>
+<main id="world" hidden>
 <header><div class="update-banner" data-update-banner hidden><span>새 산책이 도착했어요</span><button type="button" data-update-reload>새로 열기</button></div><div><small>언덕 위의 비눗방울</small><h1>조금 걷고, 잠깐 머물고.</h1></div><div class="hill-tools"><button type="button" id="browse-shapes" aria-haspopup="dialog">틀 보기</button><label class="film-menu">방울 보기 <select id="film-view"><option value="play">산책</option><!--color-review--><optgroup label="마법 재질 미리보기"><option value="aurora">🔒 오로라</option><option value="glitter">🔒 블링블링</option><option value="slime">🔒 슬라임</option></optgroup></select></label><button type="button" id="browse-soaps" aria-label="비눗물 바꾸기" aria-controls="hill-soaps" aria-haspopup="dialog" aria-expanded="false"><span class="soap-bottle" aria-hidden="true"></span></button></div><div class="hill-actions"><button id="open-sound" type="button" aria-label="소리 설정" aria-controls="sound-settings" aria-haspopup="dialog">⚙</button><button type="button" id="ask-exit" aria-haspopup="dialog" aria-controls="exit-confirm"><span id="door-icon" aria-hidden="true"></span> 나가기</button></div></header>
 <section class="stage" aria-label="산책 장면"><canvas tabindex="-1" id="canvas" aria-label="바닥을 눌러 걷고, 좌우로 끌어 둘러보기"></canvas>
 <button id="records" type="button" hidden aria-expanded="true" aria-label="한 방울 기록 접기"></button><output id="bubble-notice" role="status" hidden></output><div class="view"><output id="bearing">둘러보기</output><div><button id="left" aria-label="왼쪽으로 둘러보기">↶</button><button id="right" aria-label="오른쪽으로 둘러보기">↷</button></div></div>
 <div class="controls"><div id="stick" role="group" aria-label="이동 방향 패드"><div id="knob"></div><span aria-hidden="true">걷기</span></div></div>
 <button id="camera-shot" type="button" aria-label="산책 사진 찍기" aria-haspopup="dialog">📷</button><button id="mode" aria-label="불기 방식 바꾸기">연속</button><button id="blow" aria-label="비눗방울 불기, 길게 누르면 크게">후— ◯</button>
 </section>
-<footer><p id="mode-description">방울로 하늘을 마음껏 채워 봐요</p><p>바닥을 톡 눌러 걷고, 둘러보고, 꾹 눌러 비눗방울을 불어보세요.</p><small id="pc-hint">방향 패드 / WASD 이동 · ← → 회전 · Space 불기</small></footer>
+<footer><p id="mode-description">방울로 하늘을 마음껏 채워 봐요</p><p>바닥을 톡 눌러 걷고, 둘러보고, 꾹 눌러 비눗방울을 불어보세요.</p><button id="gift-open" hidden aria-haspopup="dialog">선물이 도착했어요</button><span id="gift-hint" role="status"></span><button hidden id="gift-ad">광고 보고 하루 쓰기</button><small id="pc-hint">방향 패드 / WASD 이동 · ← → 회전 · Space 불기</small></footer>
 </main><script type="module" src="src/main.js"></script></body></html>
 

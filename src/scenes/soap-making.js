@@ -29,7 +29,7 @@ function ringSwatch(drops,model){
 export function mountSoapMaking(elements,state,onEnter,paint=drawSoap){
  const model=new SoapModel(null),view=createViewport(elements.canvas),listeners=[];let pointer=null,entered=false;
  const listen=(el,type,fn)=>{el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn))};
- const hint=createStirHint(elements.hint,elements.storage);
+ const hint=createStirHint(elements.hint,elements.storage,elements.now);
  let lastRecipe=null;
  let heardStirAt=0;
  function render(){

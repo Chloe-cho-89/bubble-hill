@@ -1,3 +1,4 @@
+import { mountGifts } from './gifts.js';
 import { mountShapeSelect } from './shape-select.js';
 import { applyCharacter } from '../core/state.js';
 import { HillBlower, syncRecordDisplay } from '../bubbles/single.js';
@@ -38,7 +39,10 @@ export function syncModeDescription(element,mode) {
 }
 export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  const viewport=createViewport(elements.canvas),world=new HillWorld(),renderer=new HillRenderer(viewport,art);
+ const book=selection?.gifts;
+ book?.startWalk();
  if(selection)applyCharacter(world,selection);
+ if(book?.has(selection.shapeId))world.appearance.shapeId=selection.shapeId;
  renderer.update(world,viewport.width,viewport.height);
  let storage=null;
  try{storage=window.localStorage;}catch{}
@@ -54,6 +58,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  };
  const filmMenu=elements['film-view'];
  const selectFilm=()=>{
+  gifts?.select(filmMenu.value);
   if(['soft','bold'].includes(filmMenu.value))world.strength=filmMenu.value;
   elements.canvas.focus();
  };
@@ -63,6 +68,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  elements.risk?.addEventListener('change',changeRisk);
  syncMode();
  const input=bindMovement(elements,world,renderer,viewport,bubbles);
+ const gifts=mountGifts(elements,book,world,bubbles,input,selection?.giftAds);
  const soapDialog=elements['hill-soaps'];
  const soaps=mountSoapCollection({button:elements['browse-soaps'],dialog:soapDialog,storage,
   current:selection?{color:selection.soapColor,drops:selection.recipe}:null,world,onOpen:()=>input.clear()});
@@ -83,7 +89,8 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   // Scope the reused fitting controls to this dialog, with unique document IDs.
   const heading=form.querySelector('h1');
   heading.id='hill-shape-title';form.setAttribute('aria-labelledby',heading.id);
-  fitting=mountShapeSelect(form,selection,()=>{world.appearance.shapeId=selection.shapeId;dialog.close();});
+  const fittingState={...selection,shapeId:world.appearance.shapeId};
+  fitting=mountShapeSelect(form,fittingState,()=>{world.appearance.shapeId=fittingState.shapeId;gifts?.refresh();dialog.close();});
   for(const el of form.querySelectorAll('[id]'))if(el!==heading)el.id='hill-'+el.id;
   dialog.showModal();heading.focus();
  }
@@ -154,13 +161,13 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  listenExit(elements['exit-no'],'click',stay);
  listenExit(exitDialog,'cancel',e=>{e.preventDefault();stay();});
  listenExit(elements['exit-yes'],'click',()=>{if(exitDialog.open){exitDialog.close();onExit();}});
- const stop=startLoop(dt=>{if(dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open)return;input.update(dt);bubbles.update(dt);
+ const stop=startLoop(dt=>{if(selection?.giftAds?.busy||elements['gift-room']?.open||dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open)return;input.update(dt);bubbles.update(dt);
   const distance=Math.hypot(world.x-HILL_EXIT.x,world.z-HILL_EXIT.z);
   if(distance>HILL_EXIT.rearm)armed=true;
   if(armed&&distance<HILL_EXIT.enter){armed=false;askExit();}
  },()=>{
   syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);
-  renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));showFilmSamples(viewport,world,filmMenu?.value,bubbles.time);elements.blow?.classList.toggle('pressed',bubbles.active);elements.bearing.textContent='둘러보기 '+((Math.round(world.yaw*180/Math.PI)%360+360)%360)+'°';});
- return {world,bubbles,dispose(){abortExit.abort();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}filmMenu?.removeEventListener('change',selectFilm);elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
+  renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));showFilmSamples(viewport,world,book?.has(filmMenu?.value)?null:filmMenu?.value,bubbles.time);elements.blow?.classList.toggle('pressed',bubbles.active);elements.bearing.textContent='둘러보기 '+((Math.round(world.yaw*180/Math.PI)%360+360)%360)+'°';});
+ return {world,bubbles,dispose(){abortExit.abort();gifts?.dispose();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}filmMenu?.removeEventListener('change',selectFilm);elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
 }
 

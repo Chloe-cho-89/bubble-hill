@@ -97,6 +97,7 @@ export class HillBlower extends HoopBubbles {
     const milestone=this.noticeUntil>this.time && ['1m 돌파!','전설의 방울!'].includes(this.noticeText)?this.noticeText+' · ':'';
     this.announce(milestone+'새 기록!');
    }
+   if(size*SINGLE.cmPerHoop>=100)this.onMeter?.();
    this.record.today=Math.max(this.record.today,size);this.record.best=Math.max(this.record.best,size);
   }
   this.save();
