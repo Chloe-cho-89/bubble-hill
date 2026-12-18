@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { wrap,limitPoint } from './math.js';
 export class HillWorld {
- constructor(){this.x=0;this.z=0;this.yaw=.65;this.heading=Math.PI;this.walk=0;this.time=0;this.moving=false;this.target=null;this.lift=0;this.appearance={baseColor:CONFIG.baseColor,materialId:CONFIG.materialId,shapeId:CONFIG.shapeId};}
+ constructor(){this.x=0;this.z=0;this.yaw=-.25;this.heading=1.20;this.walk=0;this.time=0;this.moving=false;this.target=null;this.lift=0;this.appearance={baseColor:CONFIG.baseColor,materialId:CONFIG.materialId,shapeId:CONFIG.shapeId};}
  rotate(delta){this.yaw=wrap(this.yaw+delta);}
  setTarget(x,z){if(Number.isFinite(x)&&Number.isFinite(z))this.target=limitPoint(x,z);}
  ring(){return {x:this.x+Math.sin(this.heading)*(.24+this.lift*.36),y:.68+this.lift*.55,z:this.z+Math.cos(this.heading)*(.24+this.lift*.36)};}

@@ -30,10 +30,11 @@ export function syncRecordDisplay(element,blower,notice) {
  if(element){
   element.hidden=!single;
   const records='오늘 '+recordSizeText(blower.record.today)+' · 최고 '+recordSizeText(blower.record.best);
-  const expanded=blower.record.best===0?'🫧 첫 방울을 불어 봐요':
-   blower.record.today===0?'🫧 오늘 첫 방울을 불어 봐요 · 최고 '+recordSizeText(blower.record.best):'🫧 '+records;
-  const text=blower.chipCollapsed?'🫧':expanded;
-  if(element.textContent!==text)element.textContent=text;
+  const expanded=blower.record.best===0?'첫 방울을 불어 봐요':
+   blower.record.today===0?'오늘 첫 방울을 불어 봐요 · 최고 '+recordSizeText(blower.record.best):records;
+  const text=blower.chipCollapsed?'':expanded;
+  const label=element.querySelector?.('span')??element;
+  if(label.textContent!==text)label.textContent=text;
   element.classList.toggle('new-record',fresh);
   element.setAttribute?.('aria-expanded',String(!blower.chipCollapsed));
   element.setAttribute?.('aria-label',records+(blower.chipCollapsed?' · 기록 펼치기':' · 기록 접기'));

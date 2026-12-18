@@ -13,7 +13,7 @@ for(const color of SOAP_COLORS){
  button.dataset.color=color.id;
  button.setAttribute('aria-label',color.name+' 병 선택');
  button.style.setProperty('--pigment',color.color);
- button.innerHTML='<svg viewBox="0 0 76 66" aria-hidden="true"><ellipse cx="38" cy="61" rx="19" ry="3" fill="#947867" opacity=".16"/><path d="M30 17 Q31 21 28 25 C26 29 16 32 16 44 Q15 59 34 60 Q56 63 60 49 Q63 36 51 29 Q44 25 45 17Z" fill="#fff9eb" stroke="#a48982" stroke-width="1.8"/><path d="M19 40 Q27 36 38 39 T57 39 Q62 57 40 58 Q19 59 19 47Z" fill="var(--pigment)"/><path d="M22 37 Q27 30 30 30 M21 42 L21 46" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3"/><path d="M29 16 L29 10 Q38 7 46 10 L45 17Z" fill="#ceb294" stroke="#aa8b76"/><path d="M28 18 Q36 16 47 18" fill="none" stroke="#a9897c" stroke-width="2.2"/></svg>';
+ button.innerHTML=bottleMarkup;
  const name=document.createElement('span');
  name.textContent=color.name;
  const count=document.createElement('small');
@@ -22,9 +22,9 @@ for(const color of SOAP_COLORS){
  palette.append(button);
 }
 const byId=id=>document.getElementById(id);
-import { doorIcon } from "./art/placeholder.js";
-byId("door-icon").textContent=doorIcon;
-const elements=Object.fromEntries(['gift-open','gift-room','gift-hint','gift-ad','canvas','stick','knob','left','right','bearing','blow','mode','mode-description','records','bubble-notice','single-panel','risk','film-view','camera-shot','photo-room','open-sound','sound-settings','browse-shapes','hill-shapes','browse-soaps','hill-soaps','ask-exit','exit-no','exit-yes','exit-confirm'].map(id=>[id,byId(id)]));
+import { bottleMarkup,sketch } from './art/icons.js';
+for(const slot of document.querySelectorAll('[data-icon]'))slot.innerHTML=sketch(slot.dataset.icon);
+const elements=Object.fromEntries(['gift-open','gift-room','gift-hint','gift-ad','canvas','stick','knob','left','right','walk-help','blow','mode','mode-description','records','bubble-notice','single-panel','risk','film-view','camera-shot','photo-room','open-sound','sound-settings','browse-shapes','hill-shapes','browse-soaps','hill-soaps','ask-exit','exit-no','exit-yes','exit-confirm'].map(id=>[id,byId(id)]));
 const state=createGameState();let hill=null,soap=null,shapeScene=null;
 const selectRoot=byId('character-select'),soapRoot=byId('soap-making'),hillRoot=byId('world');
 let storage=null;

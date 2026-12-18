@@ -10,18 +10,18 @@
 <label class="character-card"><input type="radio" name="character" value="cloud" checked><canvas class="character-preview" aria-hidden="true"></canvas><strong>하늘 구슬 친구</strong><span>크림빛 몸과 둥근 볼</span><small>무료</small></label>
 <label class="character-card"><input type="radio" name="character" value="peach"><canvas class="character-preview" aria-hidden="true"></canvas><strong>복숭아 구슬 친구</strong><span>연보라 몸과 이마 표식</span><small>무료</small></label>
 </fieldset>
-<button id="locked-character" class="locked-card" type="button">♧ 새로운 친구 <span>잠김 · 준비 중</span></button>
+<button id="locked-character" class="locked-card" type="button"><i data-icon="lock"></i> 새로운 친구 <span>잠김 · 준비 중</span></button>
 <p id="selection-status" role="status" aria-live="polite"></p><div class="selection-actions"><button id="enter-hill" type="button">비눗물 만들러 가기</button></div>
 </div></section>
 <section id="soap-making" hidden aria-labelledby="soap-title"><header><div><small>언덕 위의 비눗방울</small><h1 id="soap-title" tabindex="-1">나만의 비눗물</h1></div></header>
 <div class="soap-content"><div id="saved-soap" hidden><button type="button" id="reuse-soap" aria-label="지난번 비눗물 그대로 쓰기" aria-describedby="saved-recipe"><i id="saved-sample" aria-hidden="true"></i><strong>지난번 비눗물</strong><span id="saved-recipe"></span></button></div><p id="soap-status" role="status" aria-live="polite"></p><div class="soap-colors" aria-label="색 한 방울 더하기"></div>
-<p class="soap-color-label"><span id="soap-swatch" aria-hidden="true"></span>비눗물 색</p><p id="stir-hint" role="status" aria-live="polite"></p><canvas id="soap-canvas" aria-label="붓기가 끝나면 틀 안을 둥글게 끌어서 젓기"></canvas>
+<p class="soap-color-label"><span id="soap-swatch" aria-hidden="true"></span>비눗물 색</p><p id="stir-hint">손가락으로 동글동글 저어 주세요</p><canvas id="soap-canvas" aria-label="접시 안을 둥글게 끌어서 젓기"></canvas>
 <div class="soap-tools"><button id="pour-soap">틀에 붓기</button><button id="stir-soap" disabled>한 바퀴 젓기</button><button id="reset-soap">다시 만들기</button></div></div>
-<footer><button id="soap-enter" disabled>틀 모양 고르기</button></footer></section>
+<footer><button id="soap-enter" disabled>이 비눗물로 불러 가기</button></footer></section>
 <section id="shape-room" hidden aria-labelledby="shape-title"><div class="shape-body"><small class="eyebrow">언덕 위의 비눗방울</small><h1 id="shape-title" tabindex="-1">어떤 틀로 불까요?</h1><p>목걸이 틀을 눌러 방울 모양을 살펴보세요.</p>
 <canvas id="shape-sample" width="600" height="220" aria-label="목걸이 틀과 그 틀에서 나온 방울"></canvas>
 <div id="shape-choices" aria-label="틀 모양"></div><p id="shape-status" role="status"></p></div>
-<footer><button id="shape-enter">동그라미 틀로 언덕에 가기</button></footer></section>
+<footer><button id="shape-enter">동그라미 틀 걸고 언덕으로</button></footer></section>
 <dialog id="sound-settings" aria-labelledby="sound-title"><h2 id="sound-title">소리 설정</h2>
 <label><input type="checkbox" id="music-enabled"> 배경음악</label>
 <label for="music-track">산책 음악 <select id="music-track"><option value="dusk">노을에 머물다</option><option value="meadow">풀잎 사이로</option></select></label>
@@ -36,12 +36,14 @@
 </dialog>
 <dialog id="hill-shapes" aria-label="산책 중 틀 보기"></dialog><dialog id="gift-room" aria-labelledby="gift-title"><h2 id="gift-title">오늘의 선물</h2><p role="status"></p><div></div><button data-close>나중에 고를게요</button></dialog>
 <main id="world" hidden>
-<header><div class="update-banner" data-update-banner hidden><span>새 산책이 도착했어요</span><button type="button" data-update-reload>새로 열기</button></div><div><small>언덕 위의 비눗방울</small><h1>조금 걷고, 잠깐 머물고.</h1></div><div class="hill-tools"><button type="button" id="browse-shapes" aria-haspopup="dialog">틀 보기</button><label class="film-menu">방울 보기 <select id="film-view"><option value="play">산책</option><!--color-review--><optgroup label="마법 재질 미리보기"><option value="aurora">🔒 오로라</option><option value="glitter">🔒 블링블링</option><option value="slime">🔒 슬라임</option></optgroup></select></label><button type="button" id="browse-soaps" aria-label="비눗물 바꾸기" aria-controls="hill-soaps" aria-haspopup="dialog" aria-expanded="false"><span class="soap-bottle" aria-hidden="true"></span></button></div><div class="hill-actions"><button id="open-sound" type="button" aria-label="소리 설정" aria-controls="sound-settings" aria-haspopup="dialog">⚙</button><button type="button" id="ask-exit" aria-haspopup="dialog" aria-controls="exit-confirm"><span id="door-icon" aria-hidden="true"></span> 나가기</button></div></header>
+<header><div class="update-banner" data-update-banner hidden><span>새 산책이 도착했어요</span><button type="button" data-update-reload>새로 열기</button></div><div class="hill-tools">
+<button type="button" id="browse-shapes" aria-haspopup="dialog"><i data-icon="hoop"></i>틀</button>
+<label class="film-menu"><i data-icon="magic"></i>방울 효과<select id="film-view" aria-label="방울 효과"><option value="play">산책</option><!--color-review--><optgroup label="마법 재질 미리보기"><option value="aurora">오로라</option><option value="glitter">블링블링</option><option value="slime">슬라임</option></optgroup></select></label><button type="button" id="browse-soaps" aria-label="비눗물 바꾸기" aria-controls="hill-soaps" aria-haspopup="dialog" aria-expanded="false"><span class="soap-bottle" aria-hidden="true"></span></button><button id="open-sound" type="button" aria-label="소리 설정" aria-controls="sound-settings" aria-haspopup="dialog"><i data-icon="sound"></i>소리</button><button type="button" id="ask-exit" aria-haspopup="dialog" aria-controls="exit-confirm"><i data-icon="exit"></i>나가기</button></div></header>
 <section class="stage" aria-label="산책 장면"><canvas tabindex="-1" id="canvas" aria-label="바닥을 눌러 걷고, 좌우로 끌어 둘러보기"></canvas>
-<button id="records" type="button" hidden aria-expanded="true" aria-label="한 방울 기록 접기"></button><output id="bubble-notice" role="status" hidden></output><div class="view"><output id="bearing">둘러보기</output><div><button id="left" aria-label="왼쪽으로 둘러보기">↶</button><button id="right" aria-label="오른쪽으로 둘러보기">↷</button></div></div>
+<button id="records" type="button" hidden aria-expanded="true" aria-label="한 방울 기록 접기"><i data-icon="bubbles"></i><span></span></button><output id="bubble-notice" role="status" hidden></output><div class="view"><div><button id="left" aria-label="왼쪽으로 둘러보기">↶</button><button id="right" aria-label="오른쪽으로 둘러보기">↷</button></div></div>
 <div class="controls"><div id="stick" role="group" aria-label="이동 방향 패드"><div id="knob"></div><span aria-hidden="true">걷기</span></div></div>
-<button id="camera-shot" type="button" aria-label="산책 사진 찍기" aria-haspopup="dialog">📷</button><button id="mode" aria-label="불기 방식 바꾸기">연속</button><button id="blow" aria-label="비눗방울 불기, 길게 누르면 크게">후— ◯</button>
+<button id="camera-shot" type="button" aria-label="산책 사진 찍기" aria-haspopup="dialog"><i data-icon="camera"></i></button><div id="mode" role="group" aria-label="불기 방식"><button data-mode="stream" aria-pressed="true">연속</button><button data-mode="single" aria-pressed="false">한 방울</button></div><button id="blow" aria-label="비눗방울 불기, 길게 누르면 크게">후— ◯</button>
 </section>
-<footer><p id="mode-description">방울로 하늘을 마음껏 채워 봐요</p><p>바닥을 톡 눌러 걷고, 둘러보고, 꾹 눌러 비눗방울을 불어보세요.</p><button id="gift-open" hidden aria-haspopup="dialog">선물이 도착했어요</button><span id="gift-hint" role="status"></span><button hidden id="gift-ad">광고 보고 하루 쓰기</button></footer>
+<footer><p id="mode-description">방울로 하늘을 마음껏 채워 봐요</p><p id="walk-help">바닥을 톡 눌러 걷고, 둘러보고, 꾹 눌러 비눗방울을 불어보세요.</p><button id="gift-open" hidden aria-haspopup="dialog">선물이 도착했어요</button><span id="gift-hint" role="status"></span><button hidden id="gift-ad">광고 보고 하루 쓰기</button></footer>
 </main><script type="module" src="src/main.js"></script></body></html>
 

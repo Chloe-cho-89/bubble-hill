@@ -35,7 +35,7 @@ function showFilmSamples(view,world,choice,time){
  });
 }
 export function syncModeDescription(element,mode) {
- if(element)element.textContent=mode==='single'?'가장 큰 방울에 도전해 봐요!':'방울로 하늘을 마음껏 채워 봐요';
+ if(element)element.textContent=mode==='single'?'꾹 불고, 터지기 전에 놓아요':'방울로 하늘을 마음껏 채워 봐요';
 }
 export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  const viewport=createViewport(elements.canvas),world=new HillWorld(),renderer=new HillRenderer(viewport,art);
@@ -53,7 +53,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  const changeRisk=()=>{bubbles.cancel();bubbles.median=SINGLE.presets[elements.risk.value]??SINGLE.presets[SINGLE.defaultRisk];elements.canvas.focus();};
  const syncMode=()=>{
   syncModeDescription(elements['mode-description'],bubbles.mode);
-  if(elements.mode)elements.mode.textContent=bubbles.mode==='single'?'한 방울':'연속';
+  for(const button of elements.mode?.querySelectorAll?.('[data-mode]')??[])button.setAttribute('aria-pressed',String(button.dataset.mode===bubbles.mode));
   syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);
  };
  const filmMenu=elements['film-view'];
@@ -63,7 +63,17 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   elements.canvas.focus();
  };
  filmMenu?.addEventListener('change',selectFilm);
- const changeMode=()=>{bubbles.switchMode();syncMode();elements.canvas.focus();};
+ const help=elements['walk-help'];
+ let helpTimer;
+ if(help){
+  const key='bubble-hill.walk-help.v1';
+  try{help.hidden=storage?.getItem(key)==='seen';storage?.setItem(key,'seen');}catch{}
+  if(!help.hidden)helpTimer=setTimeout(()=>{help.hidden=true;},9000);
+ }
+ const changeMode=e=>{
+  const next=e.target.closest('[data-mode]')?.dataset.mode;
+  if(!next||next===bubbles.mode)return;
+  bubbles.switchMode();syncMode();elements.canvas.focus();};
  elements.mode?.addEventListener('click',changeMode);
  elements.risk?.addEventListener('change',changeRisk);
  syncMode();
@@ -178,7 +188,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   if(armed&&distance<HILL_EXIT.enter){armed=false;askExit();}
  },()=>{
   syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);
-  renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));showFilmSamples(viewport,world,book?.has(filmMenu?.value)?null:filmMenu?.value,bubbles.time);elements.blow?.classList.toggle('pressed',bubbles.active);elements.bearing.textContent='둘러보기 '+((Math.round(world.yaw*180/Math.PI)%360+360)%360)+'°';});
- return {world,bubbles,dispose(){abortExit.abort();gifts?.dispose();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}filmMenu?.removeEventListener('change',selectFilm);elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
+  renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));showFilmSamples(viewport,world,book?.has(filmMenu?.value)?null:filmMenu?.value,bubbles.time);elements.blow?.classList.toggle('pressed',bubbles.active);});
+ return {world,bubbles,dispose(){clearTimeout(helpTimer);abortExit.abort();gifts?.dispose();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}filmMenu?.removeEventListener('change',selectFilm);elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
 }
 

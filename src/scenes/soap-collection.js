@@ -1,3 +1,4 @@
+import { bottleMarkup } from '../art/icons.js';
 import { SoapCollection, soapDescription } from '../soap/collection.js';
 
 export function mountSoapCollection({button,dialog,storage,current,world,onOpen=()=>{}}) {
@@ -12,8 +13,8 @@ export function mountSoapCollection({button,dialog,storage,current,world,onOpen=
  let editing=false,replacing=false;
  const listen=(el,type,fn)=>el.addEventListener(type,fn,{signal:abort.signal});
  function bottleIcon(color){
-  const icon=doc.createElement('span');icon.className='soap-bottle';icon.setAttribute('aria-hidden','true');
-  icon.style.setProperty('--soap-ink',color??'transparent');return icon;
+  const icon=doc.createElement('span');icon.className='round-bottle';icon.innerHTML=bottleMarkup;icon.setAttribute('aria-hidden','true');
+  icon.style.setProperty('--pigment',color??'transparent');return icon;
  }
  function syncColor(){
   world.appearance.baseColor=collection.active.color;

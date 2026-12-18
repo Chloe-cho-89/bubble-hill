@@ -31,9 +31,9 @@ export function drawFilm(c,r,color,strength='soft',material='basic',time=0,shape
  }else if(material==='slime'){
   const y=r*(.25+.15*Math.sin(time*1.6));c.fillStyle='#82d6a9aa';c.beginPath();c.moveTo(-r,y);c.bezierCurveTo(-r*.4,y-r*.55,r*.4,y+r*.55,r,y);c.lineTo(r,r);c.lineTo(-r,r);c.fill();
  }
- c.lineWidth=1.4;
+ c.lineWidth=1.9;
  if(shapeId!=='circle'){shapePath(c,shapeId,r);c.strokeStyle='#fff2df';c.stroke();}
- else for(const [angle,tint] of [[.15,'#f4c3d6'],[1.9,'#d8ecd1'],[3.6,'#b7dcec']]){
+ else for(const [angle,tint] of [[.15,'#ef93b8'],[1.9,'#eaffcc'],[3.6,'#91d2ed']]){
   c.beginPath();c.arc(0,0,r*.97,angle,angle+1.6);c.strokeStyle=tint;c.stroke();
  }
  c.fillStyle='#ffffffbf';c.beginPath();c.ellipse(-r*.33,-r*.44,r*.23,r*.085,-.54,0,Math.PI*2);c.fill();c.restore();

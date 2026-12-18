@@ -3,7 +3,7 @@ import { getShape } from '../data/shapes.js';
 import { HILL_EXIT } from '../config.js';
 import { wrap } from '../world/math.js';
 export function createScenery(){const scene={landmarks:[]};(function(){
-  for(let i=0;i<14;i++){const a=i*Math.PI*2/14;this.landmarks.push({x:Math.sin(a)*9,z:Math.cos(a)*9,type:i%3,scale:.8+(i%4)*.18});}
+  for(let i=0;i<14;i++){const a=i*Math.PI*2/14;this.landmarks.push({x:Math.sin(a)*9,z:Math.cos(a)*9,type:i===6?1:i%3,scale:.8+(i%4)*.18});}
   this.flowers=Array.from({length:90},(_,i)=>{const a=i*2.39996,r=2+Math.sqrt(i/90)*5.7;return{x:Math.sin(a)*r,z:Math.cos(a)*r,size:.03+(i%3)*.012};});
 }).call(scene);return scene;}
 export function drawBackground(m){
@@ -11,7 +11,7 @@ export function drawBackground(m){
   const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ddd6e6');g.addColorStop(.38,'#f9e2c4');g.addColorStop(.62,'#f4d2ac');g.addColorStop(1,'#e7dfc3');c.fillStyle=g;c.fillRect(0,0,w,h);
   const sunAngle=wrap(-m.yaw-.5);const sunX=w/2+sunAngle*w*.75;
   if(sunX>-100&&sunX<w+100){const glow=c.createRadialGradient(sunX,h*.33,0,sunX,h*.33,h*.22);glow.addColorStop(0,'#fff9ddcc');glow.addColorStop(1,'#fff9dd00');c.fillStyle=glow;c.fillRect(0,0,w,h);c.fillStyle='#fff3d6';c.beginPath();c.arc(sunX,h*.33,h*.055,0,Math.PI*2);c.fill();}
-  for(let layer=0;layer<3;layer++){c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+8;x+=8){const a=m.yaw+(x-w/2)/w*1.8;const y=h*(.46+layer*.095)+Math.sin(a*3+layer)*h*.045+Math.cos(a*5+layer*2)*h*.025;c.lineTo(x,y);}c.lineTo(w,h);c.closePath();c.fillStyle=['#d3c6cf','#c3cbb9','#bcc8a8'][layer];c.fill();}
+  for(let layer=0;layer<3;layer++){c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+8;x+=8){const a=m.yaw+(x-w/2)/w*1.8;const y=h*(.50+layer*.083)+Math.sin(a*3+layer)*h*.045+Math.cos(a*5+layer*2)*h*.025;c.lineTo(x,y);}c.lineTo(w,h);c.closePath();c.fillStyle=['#d3c6cf','#c3cbb9','#bcc8a8'][layer];c.fill();}
   const ground=c.createLinearGradient(0,h*.64,0,h);ground.addColorStop(0,'#bcc8a800');ground.addColorStop(1,'#e1dfbd');c.fillStyle=ground;c.fillRect(0,h*.6,w,h*.4);
   for(let i=0;i<7;i++){const a=wrap(i*1.13-m.yaw),x=w/2+a*w*.7,y=h*(.17+(i%3)*.066);c.fillStyle='#fff4e3aa';c.beginPath();c.ellipse(x,y,w*(.07+(i%2)*.03),h*.016,0,0,Math.PI*2);c.fill();}
  }
@@ -86,7 +86,7 @@ export function drawScenery(m){
   }
   // Soft stepping stones describe a small circular walking area.
   for(let i=0;i<42;i++){const a=i*Math.PI*2/42;this.blob({x:Math.sin(a)*5.6,y:.01,z:Math.cos(a)*5.6},.11,.035,'#e8e3c8');}
-  for(const f of this.flowers){this.line([{x:f.x,y:0,z:f.z},{x:f.x,y:.14,z:f.z}],'#8f9d7c',.016);this.blob({x:f.x,y:.15,z:f.z},f.size,f.size,['#fbebcd','#e5c7ce','#d9cee2'][Math.round(f.x*f.x)%3]);}
+  for(const f of this.flowers){const fade=Math.hypot(f.x-m.x,f.z-m.z)>3?'65':'cc';this.line([{x:f.x,y:0,z:f.z},{x:f.x,y:.14,z:f.z}],'#8f9d7c'+fade,.016);this.blob({x:f.x,y:.15,z:f.z},f.size,f.size,['#fbebcd','#e5c7ce','#d9cee2'][Math.round(f.x*f.x)%3]+fade);}
   for(const o of this.landmarks){this.queueProp(o, Math.max(1.5,o.scale), m, ()=>{
    if(o.type===0){this.line([{x:o.x,y:0,z:o.z},{x:o.x,y:1.65*o.scale,z:o.z}],'#a89a87',.13);this.blob({x:o.x,y:1.8*o.scale,z:o.z},.85*o.scale,1.1*o.scale,'#aebc9e');this.blob({x:o.x-.3,y:2.05*o.scale,z:o.z-.2},.55*o.scale,.65*o.scale,'#c3cbaa');}
    else if(o.type===1){this.blob({x:o.x,y:.25,z:o.z},.7,.3,'#c1b9b7');this.blob({x:o.x+.5,y:.14,z:o.z+.3},.4,.18,'#d4cbbe');}
@@ -128,4 +128,4 @@ export function drawCharacter(m){
 export const placeholderArt={createScenery,background:drawBackground,scenery:drawScenery,character:drawCharacter};
 
 
-export const doorIcon='🚪';
+

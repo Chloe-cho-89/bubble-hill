@@ -1,3 +1,4 @@
+import { sketch } from '../art/icons.js';
 import { GIFTS } from '../gifts.js';
 
 export function mountGifts(elements,book,world,blower,input,ads){
@@ -23,7 +24,7 @@ export function mountGifts(elements,book,world,blower,input,ads){
   button.textContent='선물이 도착했어요'+(book.data.pending>1?' · '+book.data.pending+'개':'');
   for(const option of menu.options){
    const id=option.value;
-   if(Object.hasOwn(GIFTS,id))option.textContent=book.has(id)?GIFTS[id]+' · '+book.left(id):'🔒 '+GIFTS[id];
+   if(Object.hasOwn(GIFTS,id))option.textContent=book.has(id)?GIFTS[id]+' · '+book.left(id):GIFTS[id]+' · 미리보기';
   }
   if(book.failed)hint.textContent='선물을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.';
   else if(inspected)hint.textContent='1m 방울을 날리면 하루 쓸 수 있어요';
@@ -45,6 +46,8 @@ export function mountGifts(elements,book,world,blower,input,ads){
   for(const [id,name] of Object.entries(GIFTS)){
    const item=document.createElement('button');
    item.disabled=book.has(id);item.textContent=name+(item.disabled?' · '+book.left(id):'');
+   const icon=document.createElement('span');
+   icon.innerHTML=sketch(id);item.append(icon);
    if(!item.disabled)available++;
    item.onclick=()=>{
     if(!book.grant(id)){status.textContent='선물을 저장하지 못했어요. 다시 시도해 주세요.';return;}

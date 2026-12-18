@@ -61,7 +61,7 @@ button, select, input, textarea, option { color-scheme: light; }
 @media(max-width:570px){
  #world header{grid-template-columns:1fr auto;gap:3px 8px;padding:6px 12px}
  #world .hill-tools{grid-row:2;grid-column:1/-1;gap:10px}
- #world #ask-exit{grid-column:2;grid-row:1}
+ #world #ask-exit{grid-column:auto;grid-row:auto}
  #world .film-menu select{max-width:35vw}
 }
 #title-screen{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 65% 56%,#fff4cf 0%,transparent 46%),linear-gradient(#eed3cf,#ffe8ce 62%,#e6c6a2)}
@@ -249,3 +249,94 @@ footer { background:#fff4e3; }
 #gift-room::backdrop { background:#493d4859; }
 #gift-room button,#gift-open,#gift-ad { background:#f3e5d5; }
 }
+
+/* BUB-41 • shared sunset palette */
+:root {
+ --porcelain:#fff9ee; --ink:#684e58; --honey:#f7bf91; --apricot:linear-gradient(#ffdab2,#ffbc94);
+ --glaze:linear-gradient(155deg,#fff4e3,#f9e3d5 55%,#eadfe7);
+ --trim:#e4c8b6; --soft-shadow:0 3px 8px #89574712; --glass:#fff8e5bf;
+}
+.sketch {width:22px;height:22px;vertical-align:middle}
+i[data-icon] {display:inline-flex;align-items:center}
+#world header {display:flex;flex-direction:column;gap:4px;padding:6px 8px}
+#world header .hill-tools {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,440px);gap:4px}
+#world .hill-tools :is(button,.film-menu),#world .hill-tools #ask-exit,#world .hill-tools #browse-soaps {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
+ font:500 11px/15px "Malgun Gothic",sans-serif;gap:2px;padding:0;width:100%;height:52px;
+ border-radius:16px;color:var(--ink);background:var(--porcelain);border:1px solid var(--trim);box-shadow:var(--soft-shadow)
+}
+#world .hill-tools .film-menu select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.film-menu:focus-within {outline:2px solid var(--ink)}
+#browse-soaps::after {content:"병"}
+.round-bottle {display:flex;align-items:center;justify-content:center;height:22px}
+.round-bottle svg {width:34px;height:30px}
+.kept-soap>button:first-child {grid-template-columns:48px 1fr;position:relative;padding:8px 29px 8px 6px}
+.kept-soap .round-bottle {grid-row:span 2;height:46px}
+.kept-soap svg {width:54px;height:50px}
+.kept-soap [aria-pressed=true]::after,.soap-colors [aria-pressed=true]::after {
+ content:"";position:absolute;right:12px;top:38%;width:6px;height:12px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(42deg)
+}
+.soap-colors button {position:relative}
+.soap-colors [aria-pressed=true]::after {right:6px;top:6px}
+#soap-making .soap-colors button svg {transform:none}
+#soap-making header {justify-content:center;text-align:center;padding:7px 0}
+#soap-title {margin:1px 0;font-size:21px}
+#soap-making .soap-content {background:var(--glaze);display:flex;flex-direction:column;align-items:center;padding:6px 8px;gap:5px}
+.soap-content>* {flex:none}
+.soap-content>p {margin:0;word-break:keep-all}
+.soap-content>#stir-hint {min-height:18px;line-height:18px;margin:0;font-size:13px;color:var(--ink);transition:color .35s}
+.soap-content>#stir-hint.encourage {font-weight:bold}
+#soap-making #soap-canvas {flex:1 1 auto;min-height:130px;height:0;max-height:470px;max-width:600px;width:100%;margin:auto;touch-action:none}
+#soap-making footer {padding:6px}
+.soap-tools {gap:4px;flex-wrap:nowrap}
+.soap-tools button {padding:4px 7px;font-size:12px;white-space:nowrap}
+#soap-making .soap-tools button,#camera-shot,.view button,.soap-shelf-actions button,#shape-choices button,#hill-shape-choices button {background:var(--porcelain);color:var(--ink);border:1px solid var(--trim)}
+#blow,#soap-enter,#shape-enter,#hill-shape-enter,#enter-hill {
+ color:var(--ink);background:var(--apricot);border:1px solid var(--honey);box-shadow:var(--soft-shadow);
+ border-radius:28px;padding:10px 24px;min-height:48px;font-size:15px;font-weight:700
+}
+#blow {right:16px;bottom:24px;width:132px;font-size:18px}
+#blow.pressed {background:var(--honey)}
+#mode {display:flex;background:var(--glass);bottom:80px;right:16px;padding:2px;border-radius:30px;box-shadow:var(--soft-shadow)}
+#mode button {width:64px;min-height:44px;border:0;padding:0;background:none;font-size:13px;color:var(--ink)}
+#mode [aria-pressed=true] {background:var(--porcelain);font-weight:bold;box-shadow:var(--soft-shadow)}
+.stage #records {display:flex;align-items:center;justify-content:center;gap:3px;top:62px;left:10px;padding:0 9px;min-width:44px;background:var(--glass);font-size:11px;border:none}
+#records .sketch {width:18px}
+#records span:empty {display:none}
+#walk-help,.shape-body [role=status] {text-wrap:balance;word-break:keep-all}
+#walk-help {max-width:100%}
+#shape-choices,#hill-shape-choices {display:grid;grid-template-columns:1fr 1fr;max-width:350px;margin:auto;gap:8px}
+#shape-choices button,#hill-shape-choices button {font-size:14px;padding:6px;min-height:46px}
+:is(#shape-choices,#hill-shape-choices) button[aria-pressed=true] {outline:2px solid var(--ink)}
+.shape-body .sketch {width:16px;height:16px;margin-left:5px}
+#hill-shape-sample {width:100%;height:auto;background:var(--glaze);border-radius:18px}
+@media(max-height:650px){
+ #soap-making .soap-content {padding:2px 8px;gap:2px}
+ #soap-making header small {display:none}
+ #character-select {padding-top:12px;padding-bottom:12px}
+ #choose-title {margin:10px 0 6px}
+ .character-options {margin-top:12px}
+ #selection-status {min-height:20px;margin:12px 0}
+ .character-card {padding:9px 4px 12px}
+ .soap-colors svg {height:42px;width:52px}
+ #soap-making .soap-tools button {font-size:11px;padding:4px 6px}
+}
+
+/* BUB-41 r2 */
+:root {--sunset-strip:#ed925f;--sunset-text:#482c32;--sunset-edge:#cc744b}
+:is(#world,#title-screen) .update-banner {
+ width:100%;background:var(--sunset-strip);color:var(--sunset-text);font-weight:700;
+}
+#world .update-banner {border-radius:14px}
+:is(#world,#title-screen) .update-banner button,#world #gift-open {
+ background:var(--apricot);color:var(--sunset-text);border:1px solid var(--sunset-edge);
+ font-weight:700;box-shadow:var(--soft-shadow);border-radius:24px;min-height:44px
+}
+#world #gift-open {font-size:14px;padding:6px 22px}
+#gift-room div button {
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:3px;min-height:68px;background:var(--porcelain);border:1px solid var(--trim);
+ color:var(--ink);line-height:1.4;padding:6px
+}
+#gift-room div button span {order:-1;line-height:0}
+#gift-room .sketch {width:28px;height:28px}
