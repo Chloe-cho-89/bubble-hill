@@ -1,3 +1,4 @@
+import { pigment } from '../art/pencil.js';
 import { SCENERY_FADE } from '../config.js';
 import { OrbitCamera } from './camera.js';
 import { placeholderArt } from '../art/placeholder.js';
@@ -17,7 +18,7 @@ export class HillRenderer extends OrbitCamera {
   const start = this.queue.length;
   enqueue();
   for(let i=start;i<this.queue.length;i++) this.queue[i].propOpacity = opacity;
- } blob(p,rx,ry,color,outline=false){const v=this.project(p);if(!v)return;this.queue.push({d:v.d,draw:()=>{const ctx=this.ctx;ctx.beginPath();ctx.ellipse(v.x,v.y,Math.max(.2,rx*v.scale),Math.max(.2,ry*v.scale),0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();if(outline){ctx.strokeStyle='#896579';ctx.lineWidth=Math.max(.6,v.scale*.014);ctx.stroke();}}});}
+ } blob(p,rx,ry,color,outline=false){const v=this.project(p);if(!v)return;this.queue.push({d:v.d,draw:()=>{const ctx=this.ctx;if(outline)return pigment(ctx,v.x,v.y,rx*v.scale,ry*v.scale,color,true);ctx.beginPath();ctx.ellipse(v.x,v.y,Math.max(.2,rx*v.scale),Math.max(.2,ry*v.scale),0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}});}
  line(points,color,width=0.025,closed=false){const ps=points.map(p=>this.project(p));if(ps.some(p=>!p))return;this.queue.push({d:ps.reduce((s,p)=>s+p.d,0)/ps.length,draw:()=>{const c=this.ctx;c.beginPath();ps.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));if(closed)c.closePath();c.strokeStyle=color;c.lineWidth=Math.max(.8,ps[0].scale*width);c.lineCap='round';c.lineJoin='round';c.stroke();}});}
 
  draw(m,overlay=()=>{}){this.update(m,this.view.width,this.view.height);this.art.background.call(this,m);this.queue=[];this.art.scenery.call(this,m);this.art.character.call(this,m);overlay(this,m);this.queue.sort((a,b)=>b.d-a.d);for(const item of this.queue){if(item.propOpacity === undefined || item.propOpacity === 1){item.draw();continue;}this.ctx.save();this.ctx.globalAlpha *= item.propOpacity;item.draw();this.ctx.restore();}}

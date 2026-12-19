@@ -1,3 +1,4 @@
+import { pencilReady } from '../art/pencil.js';
 import { CHARACTERS } from '../data/characters.js';
 import { selectCharacter,applyCharacter } from '../core/state.js';
 import { HillWorld } from '../world/hill-world.js';
@@ -13,7 +14,8 @@ export function mountCharacterSelect(elements,state,onEnter){
  const listen=(el,type,fn)=>{el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn))};
  const render=()=>{for(const input of elements.choices)input.checked=input.value===state.characterId;const c=CHARACTERS.find(c=>c.id===state.characterId);elements.status.textContent='구슬에 내 색이 빛나요';};
  for(const input of elements.choices)listen(input,'change',()=>{if(input.checked&&selectCharacter(state,input.value))render()});
- for(let i=0;i<CHARACTERS.length;i++)drawCharacterPreview(elements.previews[i],CHARACTERS[i]);
+ const paint=()=>CHARACTERS.forEach((ch,i)=>drawCharacterPreview(elements.previews[i],ch));
+ paint();pencilReady(paint);
  listen(elements.locked,'click',()=>{elements.status.textContent='새로운 친구는 아직 준비 중이에요. 기본 친구 둘과 무료로 산책할 수 있어요.';});
  listen(elements.enter,'click',()=>{if(entered)return;entered=true;state.stage='soap-making';onEnter();});render();
  return {dispose(){listeners.forEach(fn=>fn());}};

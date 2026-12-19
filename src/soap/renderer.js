@@ -1,3 +1,4 @@
+import { hatch } from '../art/pencil.js';
 // One ellipse for the glaze, the water and the input transform.
 export function soapDish(w,h){
  const rx=w*.45,ry=Math.min(rx*.79,h*.405);
@@ -42,6 +43,7 @@ export function drawSoap(c,m,w,h,guide=null){
  oval(1,depth+4,rx,ry,'#ac795a21');
  oval(0,depth,rx,ry, wash(0,ry,'#fff7db','#eed1ae','#d8aa90'),'#b5827066');
  oval(0,0,rx,ry,wash(-ry,ry,'#fffdf0','#fff1d8','#fff9ed'),'#c6978066',1.3);
+ c.save();c.clip();hatch(c,-rx,-ry,rx*2,ry*2,.46);c.restore();
  oval(0,-1,rx-5,ry-4,null,'#e9ba9766',1.3);
  const a=rx*.895,b=ry*.86;
  oval(0,0,a,b,wash(-b,b,'#ccb3a4','#fae5c9','#fff7df'),'#dfbf9f');

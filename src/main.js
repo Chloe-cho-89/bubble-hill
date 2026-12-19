@@ -72,7 +72,10 @@ function chooseCharacter(){
   },audio);elements.canvas.focus()});});byId('soap-title').focus();
 });
 }
+import { mountCover } from './art/cover.js';
+if(globalThis.location?.search==='?font=pen')document.documentElement.dataset.pen='nanum';
 showTitle();
+mountCover(byId('pencil-title'));
 window.addEventListener('pagehide',e=>{if(!e.persisted){title?.dispose();selection?.dispose();soap?.dispose();shapeScene?.dispose();hill?.dispose();}});
 
 

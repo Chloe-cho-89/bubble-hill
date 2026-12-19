@@ -376,3 +376,35 @@ dialog.walk-card[id] .tool-grid button {min-width:0;display:flex;align-items:cen
  dialog.walk-card[id] .tool-grid button {font-size:12px}
  .walk-card .tool-grid canvas {width:27px;height:27px}
 }
+
+/* BUB-44 • paper goes behind ink, never over the film. */
+@font-face{font-family:HillPencil;src:url(../assets/fonts/HillPencil.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:HillPencil;src:url(../assets/fonts/HillPencilBold.woff) format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:HillInk;src:url(../assets/fonts/HillInk.woff) format('woff');font-display:swap}
+:root{--script:HillPencil,sans-serif;--paper:url(../assets/pencil/paper.png);--sky:url(../assets/pencil/sky.png)}
+html[data-pen]{--script:HillInk,sans-serif}
+body,body *{font-family:var(--script)!important}
+body{font-size:17px}
+#pencil-title{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#title-screen .title-scenery{z-index:0}
+#title-screen .ridge,#title-screen .cloud{display:none}
+#title-screen .title-copy{position:absolute;top:36%;left:50%;width:100%;transform:translate(-50%,-50%)}
+#title-screen #game-title{font-size:clamp(29px,8.9vw,62px);font-weight:700;letter-spacing:0}
+#tap-hint{font-size:20px}
+#character-select,#soap-making .soap-content,#shape-room{background-image:var(--sky),var(--glaze);background-size:214px,cover}
+#shape-sample,#hill-shape-sample,.walk-card .effect-preview{background-image:var(--sky),var(--dusk-view);background-size:214px,cover}
+body dialog[id],body .character-card,body .character-card:has(input:checked),#locked-character,#camera-shot,.view button,body dialog[id] button:not(.walk-primary):not([aria-pressed=true]){background-image:var(--paper);background-size:208px}
+#world .hill-tools button,#shape-choices button,#hill-shape-choices button,#soap-making .soap-tools button,dialog.walk-card[id] .tool-grid button{background-image:var(--paper)}
+#enter-hill,#shape-enter,#soap-enter,body #world #blow:not(.pressed),dialog.walk-card[id] button.walk-primary,#world #gift-open{background-image:var(--paper),var(--apricot);background-size:208px,cover}
+body span{font-size:max(14px,1em)}
+body :is(small,.eyebrow,.character-card span,.character-card strong,#locked-character,#locked-character span,.kept-soap button,#reuse-soap,[data-soap-note],.soap-colors button,#title-notice,#offline-status,#walk-help,#stick span,#mode button,#mode-description,#gift-hint,#gift-ad,#stir-hint,#saved-recipe,.soap-tools button,.soap-color-label,.hill-tools button,.update-banner,.update-banner button,.walk-card p,.walk-card [role=switch] span,.tool-grid button,.soap-shelf-actions button,#gift-room button,#gift-room p,#photo-note,#shape-status,#selection-status,.shape-body p,.selection-intro,#reuse-soap strong){font-size:14px!important}
+body :is(#soap-status,#bubble-notice,#records,#records span){font-size:16px!important;font-weight:700}
+#world header .hill-tools button{white-space:nowrap;line-height:16px}
+#world #walk-help{line-height:17px;white-space:normal;text-wrap:balance;word-break:keep-all}
+#soap-making .soap-tools button{min-height:44px}
+#world #records{line-height:17px}
+@media(max-height:460px){
+ #title-screen .title-copy{top:32%}
+ #title-screen #game-title{font-size:28px}
+ #tap-hint{margin:2px}
+}
