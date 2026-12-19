@@ -11,7 +11,7 @@ export class HoopBubbles extends BubbleSystem {
  spawn(radius=this.radius()){
   if(this.items.length>=CONFIG.maxBubbles)return;
   const w=this.world,p=w.ring(),r=this.random,side=this.totalEmitted%2?1:-1;
-  this.items.push({...p,radius,vx:Math.sin(w.heading)*CONFIG.forwardSpeed+Math.cos(w.heading)*side*CONFIG.spreadSpeed,vz:Math.cos(w.heading)*CONFIG.forwardSpeed-Math.sin(w.heading)*side*CONFIG.spreadSpeed,vy:CONFIG.riseSpeed+r()*CONFIG.riseVariation,phase:r()*Math.PI*2,age:0,life:CONFIG.lifeSeconds+r()*CONFIG.lifeVariation,popAge:null,baseColor:w.appearance.baseColor,materialId:w.appearance.materialId,shapeId:getShape(w.appearance.shapeId).id});this.totalEmitted++;
+  this.items.push({...p,radius,vx:Math.sin(w.heading)*CONFIG.forwardSpeed+Math.cos(w.heading)*side*CONFIG.spreadSpeed,vz:Math.cos(w.heading)*CONFIG.forwardSpeed-Math.sin(w.heading)*side*CONFIG.spreadSpeed,vy:CONFIG.riseSpeed+r()*CONFIG.riseVariation,phase:r()*Math.PI*2,age:0,life:CONFIG.lifeSeconds+r()*CONFIG.lifeVariation,popAge:null,palette:w.palette,baseColor:w.appearance.baseColor,materialId:w.appearance.materialId,shapeId:getShape(w.appearance.shapeId).id});this.totalEmitted++;
  }
  update(dt){
   if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,CONFIG.maxStep);this.time+=dt;

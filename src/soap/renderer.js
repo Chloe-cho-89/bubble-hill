@@ -53,17 +53,26 @@ export function drawSoap(c,m,w,h,guide=null){
  const swirl=m.swirl??0;
  c.save();c.scale(a,b);
  oval(0,0,1,1,'#cde5e584');
- if(m.blend<1)for(let i=0;i<amount;i++){
-  const r=Math.sqrt((amount-i)/Math.max(1,amount));
-  const d=Math.min(1-r,.18)*Math.sin(Math.PI*m.blend);
-  oval(d*Math.cos(swirl+i),d*Math.sin(swirl+i),r,r,colors[i]);
+ if(amount>0){
+  // Adjacent spiral sectors meet at the same curve, even after five full turns.
+  const bend=1.9+3.4*m.blend;
+  const strand=(start,i)=>{
+   const r=i/48,t=start+bend*(1-r)+.18*Math.sin(8*r+swirl*.24);
+   c.lineTo(r*Math.cos(t),r*Math.sin(t));
+  };
+  c.fillStyle=colors[0];c.fillRect(-1,-1,2,2);
+  for(let i=1;i<amount;i++){
+   const t=swirl*.37+i*tau/amount,end=swirl*.37+Math.min(i+1,amount)*tau/amount;
+   c.beginPath();
+   for(let k=0;k<=48;k++)strand(t,k);
+   c.arc(0,0,1,t+.18*Math.sin(8+swirl*.24),end+.18*Math.sin(8+swirl*.24));
+   for(let k=48;k>=0;k--)strand(end,k);
+   c.fillStyle=colors[i];c.fill();
+   c.beginPath();for(let k=0;k<=48;k++)strand(t,k);
+   c.strokeStyle='#fffdf789';c.lineWidth=.014;c.stroke();
+  }
  }
- if(colors.length&&m.ripple>0&&m.blend<1){
-  c.beginPath();c.arc(0,0,.61,swirl-1.75,swirl);
-  c.strokeStyle=colors.at(-1);c.lineWidth=.085;c.globalAlpha=m.ripple;c.stroke();
-  c.lineWidth=.025;c.strokeStyle='#fff9eabb';c.stroke();
- }
- c.globalAlpha=m.blend;c.fillStyle=m.color??'#d8ebec';c.fillRect(-1,-1,2,2);c.restore();
+ c.restore();
  oval(0,0,a,b,wash(-b,b,'#97718235','#fff8e316','#fffcee60'));
  for(const [angle,len,r] of [[3.65,.78,.87],[4.55,.2,.87],[.42,.88,.93],[2.7,.32,.92]]){
   c.beginPath();c.ellipse(0,0,a*r,b*r,0,angle,angle+len);c.lineWidth=2.6;c.strokeStyle='#fffef1cc';c.stroke();

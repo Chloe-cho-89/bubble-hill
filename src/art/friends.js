@@ -11,12 +11,14 @@ export function drawFriend(m){
  const lift=m.lift,y=1.245+rise+.022*lift,R=peach?.539:.558;
  const yaw=m.heading-m.yaw,front=Math.cos(yaw),viewSin=Math.sin(yaw);
  const ring=m.ring();
- this.blob(at(0,.012),.43,.081,'#74536a2b');
+ this.blob(at(0,.012),.44,.094,'#6543623d');
  for(const d of [-1,1]){
   const stride=walking*d;
   this.blob(at(.147*d,.125+Math.max(0,stride)*.095,.14*stride),.139,.116,ch.limbs,true);
  }
  this.blob(at(0,.475+rise),peach?.312:.295,.346,ch.body,true);
+ // Sandwich the contact shadow between the head and torso at all yaw angles.
+ this.blob(at(0,.657+rise),.253,.079,'#6f495d3b');
  this.blob(at(0,y),R,R,ch.head,true);
  // The two silhouettes use a soft cloud curl and a peach leaf.
  if(peach){
@@ -46,16 +48,15 @@ export function drawFriend(m){
   if(peach)this.blob(surface(0,.19),.067*fade,.039,ch.mark);
   else for(const d of [-1,1])this.blob(surface(d*.18,.235),.021*fade,.021,'#fffbee');
   const orb=m.appearance.baseColor;
-  this.blob(at(0,.48+rise,.324),.105,.105,orb?orb+'77':peach?'#f0ada1':'#9dcfe2',true);
+  this.blob(at(0,.48+rise,.324),.105,.105,orb?orb+'77':peach?'#f0ada1':'#9dcfe2');
   this.blob(at(0,.486+rise,.362),.073,.073,orb??'#ffffff44');
   this.blob(at(-.027,.52+rise,.396),.022,.021,'#fffef5');
  }
  const cord=at(0,.59+rise,.32);
  this.line([at(-.19,.76+rise,.23),cord,at(.19,.76+rise,.23)],'#956777',.017);
  for(const d of [-1,1]){
-  const hand=at(d*(.30-lift*.13),.49+rise+lift*.64-.044*walking*d,.065+lift*.53-.105*walking*d);
-  this.line([at(d*.22,.651+rise,.055),hand],ch.limbs,.145);
-  this.blob(hand,.088,.108,ch.head,true);
+  const hand=at(d*(.30-lift*.13),.391+rise+lift*.738-.044*walking*d,.065+lift*.53-.105*walking*d);
+  this.arm?.(at(d*.248,.64+rise,.048),hand,ch.limbs);
  }
  // Keep the real emission point at the center of the pendant in every view.
  if(!this.project)return;

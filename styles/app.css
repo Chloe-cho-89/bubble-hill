@@ -262,7 +262,7 @@ i[data-icon] {display:inline-flex;align-items:center}
 #world header .hill-tools {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,440px);gap:4px}
 #world .hill-tools :is(button,.film-menu),#world .hill-tools #ask-exit,#world .hill-tools #browse-soaps {
  display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
- font:500 11px/15px "Malgun Gothic",sans-serif;gap:2px;padding:0;width:100%;height:52px;
+ font:500 11px/15px var(--script);gap:2px;padding:0;width:100%;height:52px;
  border-radius:16px;color:var(--ink);background:var(--porcelain);border:1px solid var(--trim);box-shadow:var(--soft-shadow)
 }
 #world .hill-tools .film-menu select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -345,7 +345,7 @@ i[data-icon] {display:inline-flex;align-items:center}
 :root {--card-paper:#fff1df;--dusk-view:linear-gradient(165deg,#dbcde2,#ffdfbc 62%,#cbd6b8);--card-shade:#49334066;--active-plum:#946f82;--toggle-off:#e8dcd6}
 dialog.walk-card:is(#hill-soaps,#hill-shapes,#effect-room,#sound-settings,#exit-confirm) {
  width:min(92vw,392px);max-height:92dvh;padding:16px;border-radius:24px;border:1px solid var(--trim);
- text-align:center;color:var(--ink);background:var(--card-paper);overflow:auto;font:14px "Malgun Gothic",sans-serif
+ text-align:center;color:var(--ink);background:var(--card-paper);overflow:auto;font:14px var(--text)
 }
 dialog.walk-card[id]::backdrop {background:var(--card-shade)}
 dialog.walk-card[id] :is(h1,h2) {
@@ -380,14 +380,15 @@ dialog.walk-card[id] .tool-grid button {min-width:0;display:flex;align-items:cen
 /* BUB-44 • paper goes behind ink, never over the film. */
 @font-face{font-family:HillPencil;src:url(../assets/fonts/HillPencil.woff) format('woff');font-weight:400;font-display:swap}
 @font-face{font-family:HillPencil;src:url(../assets/fonts/HillPencilBold.woff) format('woff');font-weight:700;font-display:swap}
-@font-face{font-family:HillInk;src:url(../assets/fonts/HillInk.woff) format('woff');font-display:swap}
+@font-face{font-family:HillText;src:url(../assets/fonts/HillText.woff) format('woff');font-display:swap}
 :root{--script:HillPencil,sans-serif;--paper:url(../assets/pencil/paper.png);--sky:url(../assets/pencil/sky.png)}
-html[data-pen]{--script:HillInk,sans-serif}
-body,body *{font-family:var(--script)!important}
+html,body{--text:HillText,sans-serif;font-family:var(--text)}
+body :is(h1,h2,button,#photo-save,.character-card strong,#tap-hint,#game-title){font-family:var(--script);letter-spacing:-.045em}
+body :is(p,small,#bubble-notice,[role=status],#records,#records span,#photo-note,#saved-recipe,.kept-soap small,.soap-colors small,#gift-hint,.character-card span,#locked-character span,.eyebrow,#stick span,.update-banner span){font-family:var(--text);letter-spacing:-.025em}
 body{font-size:17px}
 #pencil-title{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #title-screen .title-scenery{z-index:0}
-#title-screen .ridge,#title-screen .cloud{display:none}
+#title-screen .ridge,#title-screen .cloud,#title-screen .film{display:none}
 #title-screen .title-copy{position:absolute;top:36%;left:50%;width:100%;transform:translate(-50%,-50%)}
 #title-screen #game-title{font-size:clamp(29px,8.9vw,62px);font-weight:700;letter-spacing:0}
 #tap-hint{font-size:20px}
@@ -407,4 +408,31 @@ body :is(#soap-status,#bubble-notice,#records,#records span){font-size:16px!impo
  #title-screen .title-copy{top:32%}
  #title-screen #game-title{font-size:28px}
  #tap-hint{margin:2px}
+}
+
+#world header .hill-tools button[id],dialog.walk-card[id] button,#world #blow,#soap-making .soap-tools button,#title-screen #game-title,dialog[id] h2{
+ font-family:var(--script);letter-spacing:-.05em
+}
+#world header .hill-tools{grid-template-columns:1fr 1.26fr 1fr 1fr 1fr}
+#world #stick span{top:calc(100% - 17px);margin:0 auto;width:46px;padding:1px 0;border-radius:15px;background:var(--porcelain);line-height:19px}
+#soap-making .soap-colors{width:min(100%,450px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#soap-making .soap-colors button{min-width:0;padding:2px 0;width:100%;grid-template-columns:1fr;justify-items:center;line-height:17px}
+#soap-making .soap-colors button svg{grid-row:auto;width:min(100%,52px);height:42px}
+#soap-making .soap-colors small{font-family:var(--text)}
+#soap-making .soap-tools{width:100%;gap:4px;flex-wrap:nowrap}
+#soap-making .soap-tools button{padding-inline:5px}
+#soap-making #soap-status{font-size:14px!important;line-height:19px;text-align:center;word-break:keep-all}
+#soap-making #reuse-soap{width:100%;flex-wrap:wrap;row-gap:0}
+#saved-recipe{word-break:keep-all;line-height:18px}
+#world footer{padding-block:5px}
+#photo-room #photo-save,#photo-room button{font-family:var(--script);font-size:15px}
+#world #records span{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#world #walk-help{line-height:19px}
+#photo-progress{display:block;margin:8px auto;accent-color:var(--honey)}
+#photo-image:not([src]){display:none}
+@media(max-height:600px){
+ #soap-making .soap-content{gap:3px;padding-block:3px}
+ #soap-making .soap-colors button svg{height:34px}
+ #soap-making #soap-canvas{min-height:88px}
+ #soap-making .soap-tools button{padding-inline:3px}
 }

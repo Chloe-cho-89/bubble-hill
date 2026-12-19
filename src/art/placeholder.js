@@ -2,7 +2,7 @@ import { drawFriend } from './friends.js';
 import { hatch, hillPaper, stamp } from './pencil.js';
 import { HILL_EXIT } from '../config.js';
 export function createScenery(){const scene={landmarks:[]};(function(){
-  for(let i=0;i<14;i++){const a=i*Math.PI*2/14;this.landmarks.push({x:Math.sin(a)*9,z:Math.cos(a)*9,type:i===6?1:i%3,scale:.8+(i%4)*.18});}
+  for(let i=0;i<14;i++){const a=i*Math.PI*2/14,r=i%3===1||i===6?9:12.6;this.landmarks.push({x:Math.sin(a)*r,z:Math.cos(a)*r,type:i===6?1:i%3,scale:.8+(i%4)*.18});}
   this.flowers=Array.from({length:90},(_,i)=>{const a=i*2.39996,r=2+Math.sqrt(i/90)*5.7;return{x:Math.sin(a)*r,z:Math.cos(a)*r,size:.03+(i%3)*.012};});
 }).call(scene);return scene;}
 export function drawBackground(m){hillPaper(this,m);}
@@ -61,7 +61,7 @@ function drawWoodenSign(ctx, board, foot, size, facingLeft) {
   ctx.restore();
 
   ctx.fillStyle = '#48333a';
-  ctx.font = 'bold 1.23px '+(globalThis.document?.documentElement?.dataset?.pen?'HillInk':'HillPencil')+',sans-serif';
+  ctx.font = 'bold 1.23px HillPencil,sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('언덕 밖으로', facingLeft ? .30 : -.30, 0, 5.02);
@@ -84,6 +84,7 @@ export function drawScenery(m){
     const p=this.project({...o,y:0});
     if(!p)return;
     const h=p.scale*height,w=h*aspect;
+    if(kind==='flower'&&p.x<155&&p.y>this.h-70)return;
     if(p.x+w/2<0||p.x-w/2>this.w||p.y-h>this.h)return;
     this.queue.push({d:p.d,draw:()=>stamp(this.ctx,kind,p.x,p.y-h*.42,w,h,color)});
   };

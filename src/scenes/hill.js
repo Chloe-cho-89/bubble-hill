@@ -16,6 +16,15 @@ import { mountSoapCollection } from './soap-collection.js';
 export function syncModeDescription(element,mode) {
  if(element)element.textContent=mode==='single'?'꾹 불고, 터지기 전에 놓아요':'방울로 하늘을 마음껏 채워 봐요';
 }
+export function snapshotCanvas(source){
+ const scale=960/Math.max(source.width,source.height);
+ if(!(scale<1)||!source.ownerDocument?.createElement)return source;
+ const frame=source.ownerDocument.createElement('canvas');
+ frame.width=Math.max(1,Math.round(source.width*scale));
+ frame.height=Math.max(1,Math.round(source.height*scale));
+ frame.getContext('2d').drawImage(source,0,0,frame.width,frame.height);
+ return frame;
+}
 export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  const viewport=createViewport(elements.canvas),world=new HillWorld(),renderer=new HillRenderer(viewport,art);
  const book=selection?.gifts;
@@ -54,7 +63,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  const effects=mountEffectCard(elements,world,book,gifts,input,selection?.giftAds);
  const soapDialog=elements['hill-soaps'];
  const soaps=mountSoapCollection({button:elements['browse-soaps'],dialog:soapDialog,storage,
-  current:selection?{color:selection.soapColor,drops:selection.recipe}:null,world,onOpen:()=>input.clear()});
+  current:selection?{color:selection.soapColor,drops:selection.recipe,order:selection.order}:null,world,onOpen:()=>input.clear()});
  const browse=elements['browse-shapes'],dialog=elements['hill-shapes'];
  let fitting=null;
  function closeFitting(){
@@ -76,7 +85,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   // Scope the reused fitting controls to this dialog, with unique document IDs.
   const heading=form.querySelector('h1');
   heading.id='hill-shape-title';form.setAttribute('aria-labelledby',heading.id);
-  const fittingState={...selection,shapeId:world.appearance.shapeId};
+  const fittingState={...selection,palette:world.palette,soapColor:world.appearance.baseColor,shapeId:world.appearance.shapeId};
   fitting=mountShapeSelect(form,fittingState,()=>{world.appearance.shapeId=fittingState.shapeId;gifts?.refresh();dialog.close();});
   for(const el of form.querySelectorAll('[id]'))if(el!==heading)el.id='hill-'+el.id;
   dialog.showModal();heading.focus();
@@ -98,7 +107,11 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   const save = photo.querySelector('a');
   const share = photo.querySelector('#photo-share');
   const note = photo.querySelector('#photo-note');
+  const progress=photo.querySelector('#photo-progress');
+  let alarm;
+  const done=()=>{clearTimeout(alarm);if(progress)progress.hidden=true;};
   const clearPhoto = () => {
+   done();image.onload=image.onerror=null;
    if (photoURL) URL.revokeObjectURL(photoURL);
    photoURL = null; photoFile = null;
    image.removeAttribute('src'); save.removeAttribute('href');
@@ -110,10 +123,19 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
    save.hidden=true;share.hidden=true;
    // Snapshot the displayed frame before releasing held walking/blowing input.
    const capture = ++photoSequence;
+   const fail=()=>{
+    if(capture!==photoSequence||!photo.open)return;
+    photoSequence++;clearPhoto();share.hidden=save.hidden=true;
+    note.textContent='사진을 담지 못했어요. 닫고 다시 시도해 주세요.';
+   };
+   if(progress)progress.hidden=false;
+   alarm=setTimeout(fail,5000);
+   image.onload=()=>{if(capture===photoSequence)done();};
+   image.onerror=fail;
    try {
-    elements.canvas.toBlob(blob=>{
+    snapshotCanvas(elements.canvas).toBlob(blob=>{
      if(capture !== photoSequence || !photo.open || abortExit.signal.aborted)return;
-     if(!blob){note.textContent='사진을 담지 못했어요. 다시 시도해 주세요.';return;}
+     if(!blob){fail();return;}
      const help=photoSaveHint(navigator);
      if(help){
       // Use the captured PNG itself, independent of WebView blob download support.
@@ -122,7 +144,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
        if(capture!==photoSequence||!photo.open||abortExit.signal.aborted)return;
        image.src=reader.result;note.textContent=help;
       };
-      reader.onerror=()=>{if(capture===photoSequence&&photo.open)note.textContent='사진을 담지 못했어요. 다시 시도해 주세요.';};
+      reader.onerror=fail;
       reader.readAsDataURL(blob);
      }else{
       photoURL=URL.createObjectURL(blob);
@@ -134,7 +156,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
       try{share.hidden=!navigator.canShare({files:[photoFile]});}catch{share.hidden=true;}
      }
     },'image/png');
-   } catch {note.textContent='사진을 담지 못했어요. 다시 시도해 주세요.';}
+   } catch {fail();}
    input.clear();
   });
   listenExit(share,'click',async()=>{

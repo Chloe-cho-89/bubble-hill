@@ -26,10 +26,6 @@ export function paintEffect(canvas,id,color,time){
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  c.clearRect(0,0,w,h);c.save();
  c.translate(w/2,h*(.5+.022*Math.sin(time*2)));
- if(id==='slime'){
-  const stretch=.08*Math.sin(time*3);
-  c.scale(1+stretch,1-stretch);
- }
  drawFilm(c,h*.42,color,'soft',id,time);
  c.restore();
 }
@@ -44,7 +40,7 @@ export function mountEffectCard(elements,world,book,gifts,input,ads){
  const name=id=>id==='basic'?'내 비눗물':GIFTS[id];
  let chosen,stop,time=0,revision=0;
  function draw(){
-  const color=world.appearance.baseColor;
+  const color=world.palette?.length?world.palette:world.appearance.baseColor;
   paintEffect(preview,chosen,color,time);
   for(const el of options)paintEffect(el.querySelector('canvas'),el.dataset.material,color,time);
  }

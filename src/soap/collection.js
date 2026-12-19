@@ -1,20 +1,19 @@
-import { SOAP_COLORS } from '../data/soap-colors.js';
+import { SOAP_COLORS,recipeOrder } from '../data/soap-colors.js';
 import { SOAP_CONFIG } from '../config.js';
 
 export const SOAP_COLLECTION_KEY='bubble-hill.kept-soaps.v1';
 export function copySoap(recipe) {
  const {color,drops}=recipe??{};
- if(!drops||typeof drops!=='object'||Array.isArray(drops)||Object.keys(drops).length!==SOAP_COLORS.length)return null;
- const counts=SOAP_COLORS.map(c=>drops[c.id]);
- if(!counts.every(n=>Number.isSafeInteger(n)&&n>=0))return null;
- const total=counts.reduce((a,b)=>a+b,0);
+ const ids=recipeOrder(drops,recipe?.order);
+ if(!ids)return null;
+ const total=ids.length;
  if(total>SOAP_CONFIG.maxDrops||(total===0?color!==null:typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color)))return null;
- return {color,drops:Object.fromEntries(SOAP_COLORS.map(c=>[c.id,drops[c.id]]))};
+ return {color,drops:{...drops},...(recipe.order?{order:ids}:{})};
 }
 export function soapDescription(recipe) {
  return recipe.color===null?'맑은 물':SOAP_COLORS.filter(c=>recipe.drops[c.id]>0).map(c=>c.name+' '+recipe.drops[c.id]+'방울').join(' · ');
 }
-function sameSoap(a,b){return a.color===b.color&&SOAP_COLORS.every(c=>a.drops[c.id]===b.drops[c.id]);}
+function sameSoap(a,b){return a.color===b.color&&recipeOrder(a.drops,a.order).join()===recipeOrder(b.drops,b.order).join();}
 export class SoapCollection {
  constructor(storage,current) {
   this.storage=storage;this.current=copySoap(current);this.kept=[];this.selected='current';

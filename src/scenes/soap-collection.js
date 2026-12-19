@@ -1,3 +1,4 @@
+import { soapPalette } from '../data/soap-colors.js';
 import { bottleMarkup } from '../art/icons.js';
 import { SoapCollection, soapDescription } from '../soap/collection.js';
 
@@ -18,6 +19,7 @@ export function mountSoapCollection({button,dialog,storage,current,world,onOpen=
  }
  function syncColor(){
   world.appearance.baseColor=collection.active.color;
+  world.palette=soapPalette(collection.active.drops,collection.active.order);
   button.replaceChildren(bottleIcon(collection.active.color));
   button.setAttribute('aria-label','비눗물 바꾸기 · '+soapDescription(collection.active));
  }

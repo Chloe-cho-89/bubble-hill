@@ -14,7 +14,7 @@ export const CONFIG = Object.freeze({
 
 export const SOAP_CONFIG=Object.freeze({pourSeconds:1.1,stirRadians:5*Math.PI*2,keyboardStirRadians:Math.PI*2,minStirRadius:.18,maxStirRadius:1.05,maxAngleStep:Math.PI/2,maxDrops:30});
 export const HILL_EXIT=Object.freeze({x:-2.2,z:-4.4,enter:.85,rearm:1.35,key:'bubble-hill.last-visit.v1'});
-export const SCENERY_FADE = Object.freeze({ opacity: .25, seconds: .28, pathMargin: .9 });
+export const SCENERY_FADE = Object.freeze({ opacity: .08, seconds: .32, pathMargin: .9 });
 export const SINGLE=Object.freeze({growth:1.25,wobble:.11,defaultRisk:'standard',presets:Object.freeze({gentle:6,standard:5,brisk:4}),key:'bubble-hill.single.v1',
  cmPerHoop:10,cap:20,celebrationSeconds:2.5,guaranteeAttempt:5,pityAfter:40,pityStep:.005,pityMax:.12,
  survival:Object.freeze([{size:1,chance:1},{size:10,chance:.2},{size:15,chance:.03},{size:20,chance:.003}])});

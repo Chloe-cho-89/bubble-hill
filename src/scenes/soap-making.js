@@ -38,7 +38,6 @@ function recipeSwatch(model){
 function ringSwatch(drops,model){
  const bands=[...drops].reverse().map((color,i)=>color+' '+100*Math.sqrt(i/drops.length)+'% '+100*Math.sqrt((i+1)/drops.length)+'%');
  const layers=['radial-gradient(closest-side,'+bands.join(',')+')'];
- if(model.blend>0){const tint=model.color+Math.round(model.blend*255).toString(16).padStart(2,'0');layers.unshift('linear-gradient('+tint+','+tint+')');}
  return layers.join(',');
 }
 export function mountSoapMaking(elements,state,onEnter,paint=drawSoap){
@@ -69,7 +68,7 @@ export function mountSoapMaking(elements,state,onEnter,paint=drawSoap){
   const recipe=model.colors.join(',');
   if(recipe!==lastRecipe){refreshLabels();lastRecipe=recipe;}
   const text={color:bottle?bottle.name+' 병을 골랐어요. 한 방울 부어 보세요.':model.colors.length?'다른 색을 더 붓거나, 이제 저어 보세요.':'유리병 하나를 골라 보세요.',bottle:'유리병에서 한 방울 떨어져요.',stir:'둥글게 저어 주세요 · '+Math.floor(model.stir/(2*Math.PI))+' / '+Math.round(SOAP_CONFIG.stirRadians/(2*Math.PI))+'바퀴',ready:model.colors.length?'색이 완성됐어요. 더 젓거나 틀을 골라 보세요.':'맑은 비눗물이 완성됐어요. 더 젓거나 틀을 골라 보세요.'}[model.phase];
-  if(elements.status.textContent!==text)elements.status.textContent=text;elements.swatch.style.background=model.phase==='ready'?model.color??'transparent':recipeSwatch(model);
+  if(elements.status.textContent!==text)elements.status.textContent=text;elements.swatch.style.background=recipeSwatch(model);
  paint(view.ctx,model,view.width,view.height,guide.progress);}
  const position=e=>{const r=elements.canvas.getBoundingClientRect();const dish=soapDish(r.width,r.height);return {x:(e.clientX-r.left-dish.x)/dish.rx,y:(e.clientY-r.top-dish.y)/dish.ry}};
  function release(){const id=pointer;pointer=null;origin=null;model.endStroke();if(id!==null&&elements.canvas.hasPointerCapture(id))elements.canvas.releasePointerCapture(id);}
@@ -94,8 +93,9 @@ export function mountSoapMaking(elements,state,onEnter,paint=drawSoap){
   model.stroke(p.x,p.y);hint.stroke(before,model.stir);render()});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])listen(elements.canvas,type,e=>{if(e.pointerId===pointer)release()});
  listen(elements.canvas,'contextmenu',e=>e.preventDefault());listen(window,'blur',release);listen(window,'pagehide',release);listen(document,'visibilitychange',()=>{if(document.hidden)release()});const offResize=view.subscribe(()=>{release();render();});
- function finish(color,drops){
-  if(entered)return;entered=true;state.recipe={...drops};
+ function finish(color,drops,order){
+  if(entered)return;
+  entered=true;state.order=order;state.recipe={...drops};
   state.soapColor=color;state.baseColor=color;state.stage='hill';onEnter();
  }
  const prior=elements.previous;
@@ -103,9 +103,9 @@ export function mountSoapMaking(elements,state,onEnter,paint=drawSoap){
  if(prior){
   elements.description.textContent=prior.color?SOAP_COLORS.filter(c=>prior.drops[c.id]>0).map(c=>c.name+' '+prior.drops[c.id]+'방울').join(' · '):'맑은 물';
   elements.sample.style.backgroundColor=prior.color??'transparent';
-  listen(elements.reuse,'click',()=>finish(prior.color,prior.drops));
+  listen(elements.reuse,'click',()=>finish(prior.color,prior.drops,prior.order));
  }
- listen(elements.enter,'click',()=>{if(model.phase==='ready')finish(model.color,Object.fromEntries(SOAP_COLORS.map(c=>[c.id,model.colors.filter(v=>v===c.color).length])))});
+ listen(elements.enter,'click',()=>{if(model.phase==='ready')finish(model.color,Object.fromEntries(SOAP_COLORS.map(c=>[c.id,model.colors.filter(v=>v===c.color).length])),model.colors.map(hex=>SOAP_COLORS.find(c=>c.color===hex).id))});
  render();const stop=startLoop(dt=>{
   const wasPouring=model.phase==='bottle';
   guide.tick(dt);model.update(dt);

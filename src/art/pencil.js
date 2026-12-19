@@ -39,7 +39,9 @@ function pencilStamp(kind,ink){
  const line=(x,y,u,v,color,weight)=>{c.strokeStyle=color;c.lineWidth=weight;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();};
  if(kind==='tree'){
   line(0,44,-2,-8,'#916855',5);line(1,37,-1,-8,'#d8a786',1.6);
-  oval(-5,-11,30,31,ink,true);oval(15,-3,20,21,ink);
+  const shade=c.createLinearGradient(-15,-34,20,16);
+  shade.addColorStop(0,'#ffefcb');shade.addColorStop(.32,ink);shade.addColorStop(1,'#879979');
+  oval(-5,-11,30,31,shade);oval(15,-3,20,21,shade);
   line(0,27,-3,-10,'#825766bd',1.45);line(-1,14,11,1,'#825766ac',1.2);line(-2,6,-14,-4,'#825766ac',1.2);
   for(let i=0;i<7;i++){const y=-22+Math.sin(i*4)*5;line(-21+i*5,y,-17+i*5,y-6,'#fff1cda3',2.4);}
  }else if(kind==='rock'){
@@ -62,17 +64,29 @@ export function stamp(c,kind,x,y,w,h,color){
 }
 export function pencilReady(fn){if(pencilSheet&&!pencilSheet.complete)pencilSheet.addEventListener('load',fn,{once:true});}
 export function paperLandscape(c,w,h,title=false){
- const rnd=pencilSeed(119),base=title?.58:.45;
+ const rnd=pencilSeed(119),base=title?.58:.45,view=title?w:w/3;
+ // Only repeat the part of a stamp that crosses the wrap meridian.
+ const wrapStamp=(x,extent,draw)=>{
+  draw(x);
+  if(!title&&x<extent)draw(x+w);
+  if(!title&&x+extent>w)draw(x-w);
+ };
  const grad=c.createLinearGradient(0,0,0,h*.82);
  ['#bfd7e6','#e8d2dc','#ffd5b5','#ffecc8'].forEach((v,i)=>grad.addColorStop(i/3,v));
  c.fillStyle=grad;c.fillRect(0,0,w,h);
- const sx=w*(title?.71:.25),sy=h*(title?.25:.31),r=Math.min(w,h)*.067;
- const glow=c.createRadialGradient(sx,sy,0,sx,sy,r*4.7);glow.addColorStop(0,'#fff9cf');glow.addColorStop(1,'#fff6da00');
- c.fillStyle=glow;c.fillRect(0,0,w,h);stamp(c,'sun',sx,sy,r*2.3,r*2.25,'#fff1be');
+ const sx=view*(title?.71:.25),sy=h*(title?.25:.31),r=Math.min(view,h)*.067;
+ wrapStamp(sx,r*4.7,x=>{
+  const glow=c.createRadialGradient(x,sy,0,x,sy,r*4.7);
+  glow.addColorStop(0,'#fff9cf');glow.addColorStop(1,'#fff6da00');
+  c.fillStyle=glow;c.fillRect(0,0,w,h);
+  stamp(c,'sun',x,sy,r*2.3,r*2.25,'#fff1be');
+ });
  hatch(c,0,0,w,h,.135);
- const size=Math.min(w,1.2*h);
- for(const [u,v,s] of [[.14,.216,1],[.88,.15,.79],[.42,.09,.59],[.8,.342,.69]])stamp(c,'cloud',w*u,h*v,size*.26*s,size*.15*s,'#fff2da');
- const top=(x,l)=>h*(base+l*.059+Math.sin(x/w*6.283+1.5*l+.6)*.043+Math.cos(x/w*12.566+l)*.017);
+ const size=Math.min(view,1.2*h);
+ const clouds=title?[[.14,.216,1],[.88,.15,.79],[.42,.09,.59],[.8,.342,.69]]:
+  [[.991,.23,1],[.14,.12,.59],[.26,.34,.69],[.31,.15,.89],[.43,.24,1.1],[.52,.08,.89],[.59,.29,.81],[.714,.19,1],[.84,.32,.92],[.91,.13,.72]];
+ for(const [u,v,s] of clouds)wrapStamp(w*u,size*.13*s,x=>stamp(c,'cloud',x,h*v,size*.26*s,size*.15*s,'#fff2da'));
+ const top=(x,l)=>h*(base+l*.059+Math.sin(x/w*pencilTau*(title?1:3)+1.5*l+.6)*.043+Math.cos(x/w*pencilTau*(title?2:5)+l)*.017);
  for(let l=0;l<4;l++){
   const ink=['#c8b9d1','#edb6ae','#d2dab8','#b8c6a3'][l];
   c.beginPath();c.moveTo(-3,h);
@@ -82,7 +96,8 @@ export function paperLandscape(c,w,h,title=false){
   c.strokeStyle=ink+'bd';c.lineWidth=.9;c.beginPath();
   for(let i=0;i<w;i++){const x=rnd()*w,y=top(x,l)+rnd()*4;c.moveTo(x,y);c.lineTo(x+rnd()*5,y-rnd()*6);}
   c.stroke();
-  if(l===1)for(const t of [.06,.105,.79,.84,.93])stamp(c,'tree',w*t,top(w*t,l)-9,18,25,'#aab99e');
+  if(l===1)for(const t of title?[.06,.105,.79,.84,.93]:[.002,.027,.07,.25,.27,.31,.43,.46,.53,.65,.73,.83,.86,.95])
+   wrapStamp(w*t,9,x=>stamp(c,'tree',x,top(w*t,l)-9,18,25,'#aab99e'));
   if(l===2&&title)for(const [t,s,k] of [[.125,1.15,'#a2ba9e'],[.9,1.45,'#a7bc99'],[.783,.72,'#dfa6a4']]){
    const ht=s*size*.23;stamp(c,'tree',w*t,top(w*t,l)-ht*.38,ht*.84,ht,k);
   }
@@ -94,16 +109,52 @@ export function paperLandscape(c,w,h,title=false){
  }
 }
 // Reuse a seamless landscape while rotating the camera.
+export function panoramaOffset(yaw){return (((yaw+.25)/pencilTau)%1+1)%1;}
 export function hillPaper(renderer,m){
  const c=renderer.ctx,w=renderer.w,h=renderer.h;
  if(!c.createLinearGradient)return;
- if(!pencilSheet?.naturalWidth){paperLandscape(c,w,h);return;}
- const pw=Math.min(800,Math.ceil(w*1.5)),ph=Math.min(960,Math.ceil(h*1.5));
+ if(!pencilSheet||typeof document==='undefined'){paperLandscape(c,w*3,h);return;}
+ const pw=3*Math.min(800,Math.ceil(w*1.5)),ph=Math.min(960,Math.ceil(h*1.5));
  let bg=renderer.paper;
- if(!bg||bg.width!==pw||bg.height!==ph){
-  bg=renderer.paper=document.createElement('canvas');bg.width=pw;bg.height=ph;
-  const p=bg.getContext('2d');p.scale(pw/w,ph/h);paperLandscape(p,w,h);
+ if(!bg||bg.width!==pw+pw/3||bg.height!==ph||renderer.hasGrain!==!!pencilSheet.naturalWidth){
+  renderer.hasGrain=!!pencilSheet.naturalWidth;
+  bg=renderer.paper=document.createElement('canvas');bg.width=pw+pw/3;bg.height=ph;
+  const p=bg.getContext('2d');
+  p.save();p.beginPath();p.rect(0,0,pw,ph);p.clip();
+  p.scale(pw/(3*w),ph/h);paperLandscape(p,w*3,h);p.restore();
+  // Duplicate just the first viewport as a gutter, never draw a second sun in view.
+  p.drawImage(bg,0,0,pw/3,ph,pw,0,pw/3,ph);
  }
- const shift=(((m.yaw+.25)/pencilTau*3)%1+1)%1*w;
- c.drawImage(bg,-shift,0,w+.55,h);if(shift>.01)c.drawImage(bg,w-shift,0,w+.55,h);
+ const span=pw/3,shift=panoramaOffset(m.yaw)*pw;
+ c.drawImage(bg,shift,0,span,ph,0,0,w,h);
+}
+
+// A ball of wool, baked once per wool colour. Frayed fibres stay inside the tile.
+const woolTiles=new Map();
+export function felt(c,x,y,rx,ry,ink,angle=0){
+ if(typeof document==='undefined'||!pencilSheet||!document.createElement){
+  pigment(c,x,y,rx,ry,ink);return;
+ }
+ let tile=woolTiles.get(ink);
+ if(!tile){
+  tile=document.createElement('canvas');tile.width=tile.height=192;
+  const t=tile.getContext('2d'),rnd=pencilSeed(771);
+  t.translate(96,96);
+  t.beginPath();t.arc(0,0,90,0,pencilTau);t.fillStyle=ink;t.fill();
+  const g=t.createRadialGradient(-32,-39,4,-8,-9,106);
+  g.addColorStop(0,'#fffbea95');g.addColorStop(.49,'#fffdf219');
+  g.addColorStop(.84,'#95647730');g.addColorStop(1,'#73445970');
+  t.fillStyle=g;t.fill();t.lineCap='round';
+  for(let i=0;i<5700;i++){
+   const a=rnd()*pencilTau,d=i<700?87+rnd()*4:89*Math.sqrt(rnd());
+   const dx=d*Math.cos(a),dy=d*Math.sin(a),b=i<700?a+rnd()*2-1:rnd()*pencilTau;
+   const len=1+rnd()*3.8;
+   t.strokeStyle=i<700?(i%2?ink+'99':'#fff8ed91'):(i%3?'#fffdf45a':'#79496a32');
+   t.lineWidth=.45+rnd()*1.3;
+   t.beginPath();t.moveTo(dx,dy);t.lineTo(dx+Math.cos(b)*len,dy+Math.sin(b)*len);t.stroke();
+  }
+  woolTiles.set(ink,tile);
+ }
+ c.save();c.translate(x,y);if(angle)c.rotate(angle);
+ c.drawImage(tile,-rx*96/90,-ry*96/90,rx*192/90,ry*192/90);c.restore();
 }
