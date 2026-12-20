@@ -19,6 +19,16 @@ export class HillRenderer extends OrbitCamera {
   enqueue();
   for(let i=start;i<this.queue.length;i++) this.queue[i].propOpacity = opacity;
  } blob(p,rx,ry,color,wool=false){const v=this.project(p);if(!v)return;this.queue.push({d:v.d,draw:()=>{const ctx=this.ctx;if(wool)return felt(ctx,v.x,v.y,rx*v.scale,ry*v.scale,color);ctx.beginPath();ctx.ellipse(v.x,v.y,Math.max(.2,rx*v.scale),Math.max(.2,ry*v.scale),0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}});}
+ shadow(point,rx,ry,ink){
+  const p=this.project(point);if(!p)return;
+  this.queue.push({d:p.d,draw:()=>{
+   const c=this.ctx;
+   c.save();c.translate(p.x,p.y);c.scale(rx*p.scale,ry*p.scale);
+   const shade=c.createRadialGradient(0,0,0,0,0,1);
+   shade.addColorStop(0,ink+'63');shade.addColorStop(.47,ink+'46');shade.addColorStop(1,ink+'00');
+   c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
+  }});
+ }
  arm(a,b,color){
   const p=this.project(a),q=this.project(b);if(!p||!q)return;
   const radius=.115*q.scale;

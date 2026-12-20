@@ -25,7 +25,7 @@ export function setupSoundCard(dialog,audio){
 export function paintEffect(canvas,id,color,time){
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  c.clearRect(0,0,w,h);c.save();
- c.translate(w/2,h*(.5+.022*Math.sin(time*2)));
+ c.translate(w/2,h*(.5+.022*Math.sin(time*.9)));
  drawFilm(c,h*.42,color,'soft',id,time);
  c.restore();
 }

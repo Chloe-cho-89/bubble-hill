@@ -141,16 +141,17 @@ export function felt(c,x,y,rx,ry,ink,angle=0){
   const t=tile.getContext('2d'),rnd=pencilSeed(771);
   t.translate(96,96);
   t.beginPath();t.arc(0,0,90,0,pencilTau);t.fillStyle=ink;t.fill();
-  const g=t.createRadialGradient(-32,-39,4,-8,-9,106);
-  g.addColorStop(0,'#fffbea95');g.addColorStop(.49,'#fffdf219');
-  g.addColorStop(.84,'#95647730');g.addColorStop(1,'#73445970');
+  const g=t.createRadialGradient(-34,-42,3,-6,-7,102);
+  g.addColorStop(0,'#fffdf5ad');g.addColorStop(.46,'#fff9ed28');
+  g.addColorStop(.74,'#b1848912');g.addColorStop(1,'#a77d8852');
   t.fillStyle=g;t.fill();t.lineCap='round';
-  for(let i=0;i<5700;i++){
-   const a=rnd()*pencilTau,d=i<700?87+rnd()*4:89*Math.sqrt(rnd());
-   const dx=d*Math.cos(a),dy=d*Math.sin(a),b=i<700?a+rnd()*2-1:rnd()*pencilTau;
-   const len=1+rnd()*3.8;
-   t.strokeStyle=i<700?(i%2?ink+'99':'#fff8ed91'):(i%3?'#fffdf45a':'#79496a32');
-   t.lineWidth=.45+rnd()*1.3;
+  // Leave the central face clear. Short milk-white fibres catch the rim light.
+  for(let i=0;i<1900;i++){
+   const edge=i<370,a=rnd()*pencilTau,d=edge?88+rnd()*2:Math.sqrt(.42+.58*rnd())*89;
+   const dx=d*Math.cos(a),dy=d*Math.sin(a),b=edge?a+rnd()*1.8-.9:rnd()*pencilTau;
+   const len=edge?1.4+rnd()*2.5:1+rnd()*2.1;
+   t.strokeStyle=edge?'#fffcf1ab':'#fffefa45';
+   t.lineWidth=.6+rnd()*.85;
    t.beginPath();t.moveTo(dx,dy);t.lineTo(dx+Math.cos(b)*len,dy+Math.sin(b)*len);t.stroke();
   }
   woolTiles.set(ink,tile);

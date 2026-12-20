@@ -28,7 +28,7 @@ export class BubbleSystem {
 
 export function advanceBubbles(items,dt,time,world=false,onPop){
  for(const b of items){b.age+=dt;if(b.popAge!==null){b.popAge+=dt;continue;}
- b.x+=(b.vx+Math.sin(time*.5+b.phase)*(world?.06:.012))*dt;b.y+=b.vy*dt;
+ b.x+=(b.vx+Math.sin(time*(world?.25:.5)+b.phase)*(world?.042:.012))*dt;b.y+=b.vy*dt;
  if(world){b.z+=b.vz*dt;b.vx*=Math.exp(-.14*dt);b.vz*=Math.exp(-.14*dt);}
  if(b.age>=b.life||(!world&&(b.y<-.09||b.x>1.1))){b.popAge=0;onPop?.();}
  }return items.filter(b=>b.popAge===null||b.popAge<CONFIG.popSeconds);

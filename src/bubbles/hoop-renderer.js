@@ -31,7 +31,7 @@ export function queueHoopBubbles(renderer,system,world){
  const visibility=bubbleVisibility(renderer,b,p,world);
  const character=renderer.project({x:world.x,y:1.23,z:world.z});
  const growing=b===system.attached;
- const wave=growing ? 1+b.wobble*Math.sin(system.time*9) : 1;
+ const wave=growing ? 1+.65*b.wobble*Math.sin(system.time*4.2) : 1;
  // Draw just the membrane outline after the world, with the same shape as its body.
  if(growing){
   renderer.queue.push({d:0,draw(){

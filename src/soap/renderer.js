@@ -50,22 +50,22 @@ export function drawSoap(c,m,w,h,guide=null){
  c.save();c.clip();
  const pouring=m.phase==='bottle',colors=pouring?[...m.colors,m.chosen.color]:m.colors;
  const amount=colors.length-(pouring?1-Math.max(0,(m.pour-.78)/.22):0);
- const swirl=m.swirl??0;
+ const swirl=m.swirl??0,marble=m.marble??swirl;
  c.save();c.scale(a,b);
  oval(0,0,1,1,'#cde5e584');
  if(amount>0){
   // Adjacent spiral sectors meet at the same curve, even after five full turns.
   const bend=1.9+3.4*m.blend;
   const strand=(start,i)=>{
-   const r=i/48,t=start+bend*(1-r)+.18*Math.sin(8*r+swirl*.24);
+   const r=i/48,t=start+bend*(1-r)+.18*Math.sin(8*r+marble*.12);
    c.lineTo(r*Math.cos(t),r*Math.sin(t));
   };
   c.fillStyle=colors[0];c.fillRect(-1,-1,2,2);
   for(let i=1;i<amount;i++){
-   const t=swirl*.37+i*tau/amount,end=swirl*.37+Math.min(i+1,amount)*tau/amount;
+   const t=marble*.185+i*tau/amount,end=marble*.185+Math.min(i+1,amount)*tau/amount;
    c.beginPath();
    for(let k=0;k<=48;k++)strand(t,k);
-   c.arc(0,0,1,t+.18*Math.sin(8+swirl*.24),end+.18*Math.sin(8+swirl*.24));
+   c.arc(0,0,1,t+.18*Math.sin(8+marble*.12),end+.18*Math.sin(8+marble*.12));
    for(let k=48;k>=0;k--)strand(end,k);
    c.fillStyle=colors[i];c.fill();
    c.beginPath();for(let k=0;k<=48;k++)strand(t,k);

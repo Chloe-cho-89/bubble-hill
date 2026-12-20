@@ -1,10 +1,10 @@
 export const CONFIG = Object.freeze({
  maxBubbles:90, maxPointers:2, maxDpr:2,
  hoopRadius:.16, minRadius:.16, maxRadius:.55, growSeconds:2.4,
- rate:6, rateFalloff:5, tapCount:2, tapInterval:.12,
+ rate:5, rateFalloff:5, tapCount:2, tapInterval:.18,
  liftRate:8, emitLiftThreshold:.75, maxStep:.05,
- forwardSpeed:.45, spreadSpeed:.28, riseSpeed:.45, riseVariation:.15,
- lifeSeconds:7, lifeVariation:6, popSeconds:.32,
+ forwardSpeed:.315, spreadSpeed:.196, riseSpeed:.315, riseVariation:.105,
+ lifeSeconds:9, lifeVariation:7, popSeconds:.32,
  newbornAlpha:.65, fadeInRate:5, overlapFeather:.35, overlapDepth:.7, birthLayerOffset:1,
  largeOverlapRadius:.3, largeOverlapFloor:.5,
  nearFadeStart:1.4, nearFadeEnd:3.8, oversizeFadeStart:.14, oversizeFadeEnd:.25,

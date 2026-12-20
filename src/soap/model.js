@@ -22,7 +22,7 @@ export function mixSoapColors(colors){
 }
 export class SoapModel {
  constructor(initialColor){this.initialColor=initialColor;this.reset();}
- reset(){this.chosen=null;this.phase='color';this.colors=this.initialColor?[this.initialColor]:[];this.color=this.initialColor;this.pour=0;this.stir=0;this.wandAngle=-.38;this.swirl=-.38;this.ripple=0;this.spin=0;this.previousAngle=null;}
+ reset(){this.chosen=null;this.phase='color';this.colors=this.initialColor?[this.initialColor]:[];this.color=this.initialColor;this.pour=0;this.stir=0;this.wandAngle=-.38;this.swirl=-.38;this.marble=-.38;this.marbleTarget=-.38;this.ripple=0;this.spin=0;this.previousAngle=null;}
  addColor(id){if(this.phase!=='color'||this.colors.length>=SOAP_CONFIG.maxDrops)return false;const entry=SOAP_COLORS.find(c=>c.id===id);if(!entry)return false;this.colors.push(entry.color);this.color=mixSoapColors(this.colors);return true;}
  selectBottle(id){
   if(this.phase!=='color'||this.colors.length>=SOAP_CONFIG.maxDrops)return false;
@@ -40,10 +40,14 @@ export class SoapModel {
  startPour(){if(this.phase!=='color')return false;this.phase='pouring';this.endStroke();return true;}
  update(dt){if(!Number.isFinite(dt)||dt<=0)return;const step=Math.min(.05,dt);
  if(this.spin){
-  const moved=this.spin*(1-Math.exp(-step*7));this.spin-=moved;this.wandAngle+=moved;
+  const moved=this.spin*(1-Math.exp(-step*7));this.spin-=moved;this.wandAngle+=moved;this.marbleTarget+=moved;
   if(Math.abs(this.spin)<.003)this.spin=0;
  }
  if(this.previousAngle!==null||this.spin>0)this.swirl+=(this.wandAngle-this.swirl)*(1-Math.exp(-step*8));
+ // Only physical movement earns progress. The colour trails coast after release.
+ const lag=this.marbleTarget-this.marble;
+ this.marble+=lag*(1-Math.exp(-step*4));
+ if(Math.abs(lag)<.0001)this.marble=this.marbleTarget;
  this.ripple=Math.max(0,this.ripple-step*.84);
  if(this.phase==='bottle'){
   this.pour=Math.min(1,this.pour+Math.min(dt,.05)/SOAP_CONFIG.pourSeconds);
@@ -58,7 +62,7 @@ export class SoapModel {
   if(this.previousAngle===null)this.spin+=amount;
   if(this.stir+1e-9>=SOAP_CONFIG.stirRadians)this.phase='ready';
  }
- stroke(x,y){if(!this.canStir)return;const radius=Math.hypot(x,y);if(radius<SOAP_CONFIG.minStirRadius||radius>Math.min(1,SOAP_CONFIG.maxStirRadius)){this.endStroke();return;}const angle=Math.atan2(y,x);if(this.previousAngle!==null){const difference=Math.atan2(Math.sin(angle-this.previousAngle),Math.cos(angle-this.previousAngle));if(Math.abs(difference)<=SOAP_CONFIG.maxAngleStep){this.wandAngle+=difference;this.addStir(Math.abs(difference));}}
+ stroke(x,y){if(!this.canStir)return;const radius=Math.hypot(x,y);if(radius<SOAP_CONFIG.minStirRadius||radius>Math.min(1,SOAP_CONFIG.maxStirRadius)){this.endStroke();return;}const angle=Math.atan2(y,x);if(this.previousAngle!==null){const difference=Math.atan2(Math.sin(angle-this.previousAngle),Math.cos(angle-this.previousAngle));if(Math.abs(difference)<=SOAP_CONFIG.maxAngleStep){this.wandAngle+=difference;this.marbleTarget+=difference;this.addStir(Math.abs(difference));}}
  else{this.spin=0;this.wandAngle+=Math.atan2(Math.sin(angle-this.wandAngle),Math.cos(angle-this.wandAngle));}
  this.previousAngle=angle;}
  endStroke(){this.previousAngle=null;}

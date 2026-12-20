@@ -7,7 +7,7 @@ const dustColors={
 };
 export function filmBand(c,r,color,time,shapeId){
  const colors=Array.isArray(color)&&color.length?color:typeof color==='string'?[color]:neutralRim;
- const band=c.createConicGradient?.(time*.13-.8,0,0)??c.createLinearGradient?.(-r,0,r,0);
+ const band=c.createConicGradient?.(time*.06-.8,0,0)??c.createLinearGradient?.(-r,0,r,0);
  colors.forEach((ink,i)=>band?.addColorStop(i/colors.length,ink));
  band?.addColorStop(1,colors[0]);
  shapePath(c,shapeId,r);
@@ -19,9 +19,9 @@ function motes(c,r,id,time){
  if(!inks)return;
  const n=r<25?5:13;
  for(let i=0;i<n;i++){
-  const phase=i*2.4,t=time*.83+phase,d=r*Math.sqrt((i+.4)/n)*.79;
+  const phase=i*2.4,t=time*.38+phase,d=r*Math.sqrt((i+.4)/n)*.79;
   const x=Math.sin(phase)*d+.05*r*Math.cos(t),y=Math.cos(phase)*d+.075*r*Math.sin(t);
-  const pulse=.5+.5*Math.sin(t*2.1),s=Math.max(1,r*(.036+.042*pulse));
+  const pulse=.6+.32*Math.sin(t*2.1),s=Math.max(1,r*(.036+.042*pulse));
   c.save();c.globalAlpha*=.5+.5*pulse;c.translate(x,y);c.scale(s,s);
   c.fillStyle=id==='aurora'?'hsl('+(208+73*Math.sin(t))+' 94% 78%)':inks[i%inks.length];
   const dot=(a,b,k)=>{c.beginPath();c.arc(a,b,k,0,Math.PI*2);c.fill();};

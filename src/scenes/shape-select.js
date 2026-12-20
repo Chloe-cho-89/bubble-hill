@@ -1,6 +1,7 @@
 import { soapPalette } from '../data/soap-colors.js';
 import { sketch } from '../art/icons.js';
-import { SHAPES,getShape,shapePath } from '../data/shapes.js';
+import { pendant } from '../art/friends.js';
+import { SHAPES,getShape } from '../data/shapes.js';
 import { drawFilm } from '../bubbles/film.js';
 import { startLoop } from '../core/loop.js';
 
@@ -51,10 +52,14 @@ export function mountShapeSelect(root,state,onEnter){
   c.clearRect(0,0,600,220);
   c.save();c.translate(202,125);
   const joint=selected.id==='heart'?-10:selected.id==='cat'?-39:-60;
-  c.strokeStyle='#ae9080';c.lineWidth=3;c.beginPath();c.moveTo(-56,-125);c.lineTo(0,joint);c.lineTo(56,-125);c.stroke();
-  c.beginPath();c.arc(0,joint-5,6,0,2*Math.PI);c.fillStyle='#ffe4b9';c.fill();c.stroke();
-  shapePath(c,selected.id,60);c.lineJoin='round';c.lineWidth=8;c.strokeStyle='#99778a';c.stroke();c.lineWidth=3;c.strokeStyle='#fbe3ba';c.stroke();c.restore();
-  c.save();c.translate(398,106+5*Math.sin(elapsed*2));
+  c.strokeStyle='#e7b985df';c.lineWidth=2.8;c.beginPath();c.moveTo(-56,-125);
+  const shoulder=(4*joint+125)/3;
+  c.bezierCurveTo(-32,shoulder,32,shoulder,56,-125);
+  c.stroke();
+  pendant(c,selected.id,60,inks);
+  c.beginPath();c.arc(0,joint-4,7,0,2*Math.PI);c.fillStyle=state.soapColor??'#ffdbac';c.fill();
+  c.beginPath();c.arc(-2,joint-7,2,0,2*Math.PI);c.fillStyle='#fffef1';c.fill();c.restore();
+  c.save();c.translate(398,106+5*Math.sin(elapsed*.9));
   drawFilm(c,60,inks.length?inks:state.soapColor,'soft','basic',elapsed,selected.id);c.restore();
  }
  function update(dt){elapsed+=dt;}
