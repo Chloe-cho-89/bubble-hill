@@ -129,31 +129,32 @@ export function hillPaper(renderer,m){
  c.drawImage(bg,shift,0,span,ph,0,0,w,h);
 }
 
-// A ball of wool, baked once per wool colour. Frayed fibres stay inside the tile.
+// One smooth tile per colour. Grow only when the backing canvas needs more detail.
 const woolTiles=new Map();
 export function felt(c,x,y,rx,ry,ink,angle=0){
  if(typeof document==='undefined'||!pencilSheet||!document.createElement){
   pigment(c,x,y,rx,ry,ink);return;
  }
+ const transform=c.getTransform?.();
+ const scale=transform?Math.max(Math.hypot(transform.a,transform.b),Math.hypot(transform.c,transform.d)):1;
+ const diameter=2*Math.max(rx,ry)*scale;
+ const resolution=Math.min(1536,96*Math.ceil(Math.max(256,192*scale,diameter*1.2)/96));
  let tile=woolTiles.get(ink);
- if(!tile){
-  tile=document.createElement('canvas');tile.width=tile.height=192;
-  const t=tile.getContext('2d'),rnd=pencilSeed(771);
-  t.translate(96,96);
-  t.beginPath();t.arc(0,0,90,0,pencilTau);t.fillStyle=ink;t.fill();
+ if(!tile||tile.width<resolution){
+  tile=document.createElement('canvas');
+  tile.width=tile.height=resolution;
+  const t=tile.getContext('2d');
+  t.setTransform(resolution/192,0,0,resolution/192,resolution/2,resolution/2);
+  t.fillStyle=ink;t.fillRect(-96,-96,192,192);
   const g=t.createRadialGradient(-34,-42,3,-6,-7,102);
   g.addColorStop(0,'#fffdf5ad');g.addColorStop(.46,'#fff9ed28');
   g.addColorStop(.74,'#b1848912');g.addColorStop(1,'#a77d8852');
-  t.fillStyle=g;t.fill();t.lineCap='round';
-  // Leave the central face clear. Short milk-white fibres catch the rim light.
-  for(let i=0;i<1900;i++){
-   const edge=i<370,a=rnd()*pencilTau,d=edge?88+rnd()*2:Math.sqrt(.42+.58*rnd())*89;
-   const dx=d*Math.cos(a),dy=d*Math.sin(a),b=edge?a+rnd()*1.8-.9:rnd()*pencilTau;
-   const len=edge?1.4+rnd()*2.5:1+rnd()*2.1;
-   t.strokeStyle=edge?'#fffcf1ab':'#fffefa45';
-   t.lineWidth=.6+rnd()*.85;
-   t.beginPath();t.moveTo(dx,dy);t.lineTo(dx+Math.cos(b)*len,dy+Math.sin(b)*len);t.stroke();
-  }
+  t.fillStyle=g;t.fillRect(-96,-96,192,192);
+  // Keep the original radius opaque. Only the outer 2.5% fades to clear.
+  const rim=t.createRadialGradient(0,0,90,0,0,92.25);
+  rim.addColorStop(0,'#fff');rim.addColorStop(.5,'#ffffff70');rim.addColorStop(1,'#ffffff00');
+  t.globalCompositeOperation='destination-in';
+  t.fillStyle=rim;t.fillRect(-96,-96,192,192);
   woolTiles.set(ink,tile);
  }
  c.save();c.translate(x,y);if(angle)c.rotate(angle);
