@@ -3,7 +3,8 @@ import { CONFIG } from '../config.js';
 import { getShape } from '../data/shapes.js';
 export function bubbleVisibility(camera,b,p,m){
   const smooth=(a,z,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(z-a)));return t*t*(3-2*t);};
-  let alpha=smooth(CONFIG.nearFadeStart,CONFIG.nearFadeEnd,p.d)*Math.min(1,CONFIG.newbornAlpha+b.age*CONFIG.fadeInRate);
+  const near=smooth(CONFIG.nearFadeStart,CONFIG.nearFadeEnd,p.d);
+  const birth=Math.min(1,CONFIG.newbornAlpha+b.age*CONFIG.fadeInRate);
   const radius=b.radius*p.scale;
   // Track the first silhouette exit, including the soft edge, rather than elapsed time.
   let silhouette=1,foreground=1;
@@ -20,9 +21,10 @@ export function bubbleVisibility(camera,b,p,m){
   const overlapAlpha=protectedBirth
    ? (b.radius>=CONFIG.largeOverlapRadius?CONFIG.largeOverlapFloor+(1-CONFIG.largeOverlapFloor)*silhouette:1)
    : foreground;
-  alpha*=overlapAlpha;
-  if(b.single)return Math.max(.36,overlapAlpha)*smooth(CONFIG.nearFadeStart,CONFIG.nearFadeEnd,p.d)*(.45+.55*(1-smooth(CONFIG.oversizeFadeStart,CONFIG.oversizeFadeEnd,radius/Math.min(camera.w,camera.h))));
-  return Math.max(0,alpha*(1-smooth(CONFIG.oversizeFadeStart,CONFIG.oversizeFadeEnd,radius/Math.min(camera.w,camera.h))));
+  const large=smooth(CONFIG.oversizeFadeStart,CONFIG.oversizeFadeEnd,radius/Math.min(camera.w,camera.h));
+  // Size and overlap are separate ceilings on attenuation, not two multipliers.
+  if(b.single)return near*Math.max(.7,Math.min(1-.2*large,overlapAlpha));
+  return near*overlapAlpha*Math.min(birth,1-.35*large);
  }
 
 export function queueHoopBubbles(renderer,system,world){

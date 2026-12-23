@@ -397,7 +397,7 @@ body dialog[id],body .character-card,body .character-card:has(input:checked),#lo
 #enter-hill,#shape-enter,#soap-enter,body #world #blow:not(.pressed),dialog.walk-card[id] button.walk-primary,#world #gift-open{background-image:var(--paper),var(--apricot);background-size:208px,cover}
 body span{font-size:max(14px,1em)}
 body :is(small,.eyebrow,.character-card span,.character-card strong,#locked-character,#locked-character span,.kept-soap button,#reuse-soap,[data-soap-note],.soap-colors button,#title-notice,#offline-status,#walk-help,#stick span,#mode button,#mode-description,#gift-hint,#gift-ad,#stir-hint,#saved-recipe,.soap-tools button,.soap-color-label,.hill-tools button,.update-banner,.update-banner button,.walk-card p,.walk-card [role=switch] span,.tool-grid button,.soap-shelf-actions button,#gift-room button,#gift-room p,#photo-note,#shape-status,#selection-status,.shape-body p,.selection-intro,#reuse-soap strong){font-size:14px!important}
-body :is(#soap-status,#bubble-notice,#records,#records span){font-size:16px!important;font-weight:700}
+body :is(#soap-status,#bubble-notice){font-size:16px!important;font-weight:700}
 #world header .hill-tools button{white-space:nowrap;line-height:16px}
 #world #walk-help{line-height:17px;white-space:normal;text-wrap:balance;word-break:keep-all}
 #soap-making .soap-tools button{min-height:44px}
@@ -447,3 +447,12 @@ button,input,select,textarea,dialog{font-family:var(--text)}
  #shape-room #shape-enter,#soap-making #soap-enter{padding-inline:15px}
  dialog.walk-card[id] .tool-grid button{flex-wrap:wrap;gap:3px;padding-inline:3px}
 }
+
+/* Preserve the accessibility tree and the CSS boxes used to position the canvas text. */
+.title-copy.canvas-copy,#bubble-notice{opacity:0;pointer-events:none}
+#title-notice:not(:empty){display:block}
+#world #records,#world #records span{font-size:14px;font-weight:400}
+#world #records{height:44px;min-width:44px;padding:0 7px;gap:3px;background:none;box-shadow:none;isolation:isolate}
+#world #records::before{content:'';position:absolute;inset:7px 0;border-radius:16px;background:var(--glass);z-index:-1}
+#world #records .sketch{width:14px;height:14px}
+#world #records [data-icon]{display:flex;align-items:center}

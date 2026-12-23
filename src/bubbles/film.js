@@ -10,9 +10,14 @@ export function filmBand(c,r,color,time,shapeId){
  const band=c.createConicGradient?.(time*.06-.8,0,0)??c.createLinearGradient?.(-r,0,r,0);
  colors.forEach((ink,i)=>band?.addColorStop(i/colors.length,ink));
  band?.addColorStop(1,colors[0]);
+ const width=Math.min(r*.32,Math.max(1.55,Math.min(3.8,r*.05)));
+ c.lineJoin='round';
  shapePath(c,shapeId,r);
- c.lineJoin='round';c.lineWidth=Math.max(1.45,Math.min(5,r*.052));
- c.strokeStyle=band??colors[0];c.stroke();
+ c.strokeStyle='#ffffff60';c.lineWidth=width*1.75;c.stroke();
+ c.strokeStyle=band??colors[0];c.lineWidth=width;c.stroke();
+ // Always keep a positive inner radius for distant bubbles and small samples.
+ shapePath(c,shapeId,r-width*.7);
+ c.strokeStyle='#ffffff94';c.lineWidth=Math.min(r*.2,Math.max(.65,width*.24));c.stroke();
 }
 function motes(c,r,id,time){
  const inks=dustColors[id];
@@ -50,7 +55,7 @@ export function drawFilm(c,r,color,strength='soft',material='basic',time=0,shape
   shapePath(c,shapeId,r);c.strokeStyle='#fff8e7bb';c.lineWidth=Math.max(1,r*.046);c.stroke();c.restore();
  }
  const g=c.createRadialGradient(0,0,0,0,0,r);
- g.addColorStop(0,'#ffffff04');g.addColorStop(.78,'#ffffff0a');g.addColorStop(.95,'#ffffff24');g.addColorStop(1,'#fffef1a0');
+ g.addColorStop(0,'#ffffff04');g.addColorStop(.78,'#ffffff0a');g.addColorStop(.92,'#ffffff36');g.addColorStop(1,'#fffef1af');
  c.save();shapePath(c,shapeId,r);c.fillStyle=g;c.fill();c.clip();
  for(const id of effects)motes(c,r,id,time);
  c.fillStyle='#ffffffde';c.beginPath();c.ellipse(-.42*r,-.53*r,.19*r,.067*r,-.61,0,Math.PI*2);c.fill();

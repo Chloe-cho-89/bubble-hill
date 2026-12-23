@@ -17,6 +17,20 @@ import { mountSoapCollection } from './soap-collection.js';
 export function syncModeDescription(element,mode) {
  if(element)element.textContent=mode==='single'?'꾹 불고, 터지기 전에 놓아요':'방울로 하늘을 마음껏 채워 봐요';
 }
+// A photo always starts with a fresh world-only frame.
+export function paintHillNotice(view,notice,portrait,time,reduced){
+ if(portrait||!notice||notice.hidden||!notice.textContent)return;
+ const {ctx:c,width,height}=view;
+ c.save();c.font='700 16px HillText,sans-serif';c.textAlign='center';c.textBaseline='middle';
+ const fresh=notice.classList.contains('new-record');
+ c.fillStyle='#503347';c.shadowColor='#fff8e8';
+ c.shadowBlur=fresh&&!reduced?5+3*Math.sin(time*7.85):4;
+ const y=Math.min(141,Math.max(116,height*.32));
+ c.strokeStyle='#fff8e8cb';c.lineWidth=3;c.lineJoin='round';
+ c.strokeText(notice.textContent,width/2,y,width-24);
+ c.fillText(notice.textContent,width/2,y,width-24);c.restore();
+}
+
 export function snapshotCanvas(source){
  const scale=960/Math.max(source.width,source.height);
  if(!(scale<1)||!source.ownerDocument?.createElement)return source;
@@ -187,7 +201,10 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  listenExit(elements['exit-yes'],'click',()=>{if(exitDialog.open){exitDialog.close();onExit();}});
  const motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  world.challang=newChallang();
- const drawScene=()=>renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));
+ const drawScene=()=>{
+  renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));
+  paintHillNotice(viewport,elements['bubble-notice'],world.portrait,bubbles.time,motion?.matches);
+ };
  const paused=()=>!!(selection?.giftAds?.busy||elements['gift-room']?.open||elements['effect-room']?.open||dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open);
  const stop=startLoop(dt=>{
   world.portrait=paused();

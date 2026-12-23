@@ -61,7 +61,7 @@ function drawWoodenSign(ctx, board, foot, size, facingLeft) {
   ctx.restore();
 
   ctx.fillStyle = '#48333a';
-  ctx.font = '1.16px HillText,sans-serif';
+  ctx.font = '.94px HillText,sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('언덕 밖으로', facingLeft ? .30 : -.30, 0, 5.02);

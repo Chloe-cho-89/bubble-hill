@@ -51,7 +51,9 @@ export function advanceChallang(s,dt,m,blocked=false,reduced=false){
  }
  s.idle+=dt;
  if(s.idle>=s.next){
-  s.side*=-1;s.phase=.001;s.next=s.idle+7+s.random()*4;
+  s.side*=-1;
+  s.waveSide=Math.abs(Math.sin(yaw))>.15?-Math.sign(Math.sin(yaw)):s.side;
+  s.phase=.001;s.next=s.idle+7+s.random()*4;
  }
  if(s.phase){
   s.phase+=dt;
@@ -174,6 +176,27 @@ function chalFace(c,yaw,shut,lift){
   c.quadraticCurveTo(-2.8,5,0,0);c.quadraticCurveTo(2.8,5,5.6,0);c.stroke();
  });
 }
+// Hand depth changes continuously. The back portion is clipped out of the body,
+// even though the membrane itself is transparent.
+export function handPose(k,yaw,walk,lift,s,blocked=false){
+ const side=Math.sin(yaw),front=Math.cos(yaw),f=k*front;
+ const up=!blocked&&k===(s.waveSide??s.side)?s.wave:0;
+ const q=.45+up*(1.95+.3*Math.sin(s.phase*7.5));
+ const x=103*f+(18*Math.sin(q)-8)*f+walk*k*side*13;
+ const y=4+18*Math.cos(q)+walk*k*5;
+ const depth=-k*side;
+ const inner=depth>=-1e-8?1:Math.max(0,1+depth/.15);
+ const reach=lift*Math.max(0,1-3*s.wave)*Math.min(1,Math.max(0,(front+.25)*5))*inner;
+ return {x,y,inner,reach,angle:-q*f};
+}
+export function positionHand(hand,k,yaw,rx,ry,radius){
+ const f=k*Math.cos(yaw),side=Math.sin(yaw);
+ // In profile the projected ring comes up level with the eyes. Keep the grip below the mouth.
+ const grip=Math.max(17,ry+radius*1.24);
+ return {...hand,x:hand.x+(rx+(f*.88-side*.42)*radius-hand.x)*hand.reach,
+  y:hand.y+(grip-hand.y)*hand.reach,angle:hand.angle*(1-hand.reach)};
+}
+
 export function drawFriend(m){
  const ch=getCharacter(m.characterId),s=m.challang??=newChallang();
  const blocked=m.portrait,inks=challangColors(m),yaw=m.heading-m.yaw;
@@ -189,12 +212,20 @@ export function drawFriend(m){
    dropOval(c,x,y,w,h,ch.body,a);c.strokeStyle='#ab74894d';c.lineWidth=1.7;c.stroke();
   };
   for(const k of [-1,1])limb(k*(34*front+side*(10+walk*11)),108-Math.max(0,k*walk)*7,19,12);
+  const rx=(ring.x-center.x)/unit,ry=(ring.y-center.y)/unit;
+  const radius=getShape(m.appearance.shapeId).hoopRadius*ring.scale/unit;
+  const hands=[-1,1].map(k=>positionHand(handPose(k,yaw,walk,m.lift,s,blocked),k,yaw,rx,ry,radius));
+  const drawHand=h=>limb(h.x,h.y,11,18,h.angle);
+  for(const hand of hands){
+   if(hand.inner===1||Math.hypot(hand.x,hand.y)<84)continue;
+   c.save();c.beginPath();c.rect(-180,-180,360,360);
+   c.moveTo(104,0);c.arc(0,0,104,0,Math.PI*2);c.clip('evenodd');
+   drawHand(hand);c.restore();
+  }
   membrane(c,ch.body);
   const t=s.reduced?0:s.time;
   chalWater(c,inks,t,s.tilt);
   chalFace(c,yaw,blocked?0:s.shut,m.lift);
-  const rx=(ring.x-center.x)/unit,ry=(ring.y-center.y)/unit;
-  const radius=getShape(m.appearance.shapeId).hoopRadius*ring.scale/unit;
   if(front>-.1){
    c.save();c.globalAlpha*=Math.min(1,(front+.1)*8);
    c.strokeStyle='#e3b578';c.lineWidth=2.45;c.beginPath();
@@ -215,17 +246,13 @@ export function drawFriend(m){
    dropOval(c,bx,by,10.5,10.5,m.appearance.baseColor??inks[0]);c.strokeStyle='#7a90a877';c.lineWidth=1.4;c.stroke();
    dropOval(c,bx-3,by-4,2.8,2.3,'white');c.restore();
   }
-  for(const k of [-1,1]){
-   const z=Math.cos(k*1.6+yaw);
-   if(z<-.15)continue;
-   const visibleSide=Math.abs(side)>.15?-Math.sign(side):s.side;
-   const up=!blocked&&k===visibleSide?s.wave:0;
-   const q=.45+up*(1.95+.3*Math.sin(s.phase*7.5)),f=k*front;
-   const x=103*Math.sin(k*1.6+yaw)+(18*Math.sin(q)-8)*f+walk*k*side*13;
-   const y=4+18*Math.cos(q)+walk*k*5;
-   const reach=m.lift*Math.max(0,1-3*s.wave)*Math.min(1,Math.max(0,(front+.25)*5));
-   c.save();c.globalAlpha*=Math.min(1,(z+.15)*9);
-   limb(x+(rx+(f*1.02-side*.69)*radius-x)*reach,y+(ry+radius*.95-y)*reach,11,18,-q*f);c.restore();
+  for(const hand of hands){
+   if(!hand.inner)continue;
+   if(hand.inner<1){
+    c.save();c.beginPath();c.arc(0,0,104,0,Math.PI*2);c.clip();c.globalAlpha*=hand.inner;
+   }
+   drawHand(hand);
+   if(hand.inner<1)c.restore();
   }
   const x=18+Math.sin(t*1.3)*5-s.tilt*30,y=-130+Math.sin(t*1.9)*3;
   dropOval(c,x,y,11,11,'#ffffff55');c.strokeStyle='#c9bdf2';c.lineWidth=1.8;c.stroke();
