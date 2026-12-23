@@ -456,3 +456,25 @@ button,input,select,textarea,dialog{font-family:var(--text)}
 #world #records::before{content:'';position:absolute;inset:7px 0;border-radius:16px;background:var(--glass);z-index:-1}
 #world #records .sketch{width:14px;height:14px}
 #world #records [data-icon]{display:flex;align-items:center}
+
+.shape-feels:not([hidden]){
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+ max-width:350px;margin:14px auto 0;padding:4px;border-radius:19px;
+ background:var(--porcelain);border:1px solid var(--trim)
+}
+:is(#shape-room,#hill-shapes) .shape-feels button{
+ min-width:0;min-height:44px;padding:4px 0;line-height:18px;font:400 14px/18px var(--text);
+ letter-spacing:-.035em;white-space:nowrap;border-radius:14px;
+ border:0;box-shadow:none;background:none;color:var(--ink)
+}
+:is(#shape-room,#hill-shapes) .shape-feels button[aria-pressed=true]{
+ background-image:var(--paper),var(--apricot);background-size:208px,cover;
+ outline:1px solid var(--ink);font-weight:700
+}
+:is(#shape-room,#hill-shapes) .shape-feels button:focus-visible{outline:2px solid var(--ink)}
+@media(max-height:680px){
+ #shape-room .shape-body{padding-block:12px 4px}
+ .shape-body h1,.shape-body p{margin-block:8px}
+ #shape-room #shape-sample{margin:5px auto 10px}
+ .shape-feels:not([hidden]){margin-top:9px}
+}

@@ -29,11 +29,12 @@ export function bubbleVisibility(camera,b,p,m){
 
 export function queueHoopBubbles(renderer,system,world){
  const c=renderer.ctx;
- for(const b of system.items){const p=renderer.project(b);if(!p)continue;const shape=getShape(b.shapeId);
+ renderer.reduceShapeMotion??=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+ for(const b of system.items){const p=renderer.project(b);if(!p)continue;const shape=getShape(b===system.attached?"circle":b.shapeId);
  const visibility=bubbleVisibility(renderer,b,p,world);
  const character=renderer.project({x:world.x,y:1.23,z:world.z});
  const growing=b===system.attached;
- const wave=growing ? 1+.65*b.wobble*Math.sin(system.time*4.2) : 1;
+ const wave=growing && !(b.shapeId!=='circle'&&renderer.reduceShapeMotion?.matches) ? 1+.65*b.wobble*Math.sin(system.time*4.2) : 1;
  // Draw just the membrane outline after the world, with the same shape as its body.
  if(growing){
   renderer.queue.push({d:0,draw(){
@@ -48,7 +49,7 @@ export function queueHoopBubbles(renderer,system,world){
  const depth=!growing&&!b.hasLeftSilhouette&&character?Math.min(p.d,character.d-CONFIG.birthLayerOffset):p.d;
  renderer.queue.push({d:depth,draw(){const progress=b.popAge===null?0:b.popAge/CONFIG.popSeconds,r=b.radius*p.scale*(1+progress*.16);c.save();c.globalAlpha=visibility*(1-progress);c.translate(p.x,p.y);if(growing)c.scale(wave,1/wave);
  if(b.popAge!==null){c.strokeStyle='#fff8e8';c.lineWidth=.8;for(let i=0;i<6;i++){const a=b.phase+i*Math.PI/3,d=r*(1+progress*.2);c.beginPath();c.moveTo(Math.cos(a)*d,Math.sin(a)*d);c.lineTo(Math.cos(a)*(d+2),Math.sin(a)*(d+2));c.stroke();}}
- else{if(growing)c.globalAlpha=Math.min(1,visibility*2.8);drawFilm(c,r,b.palette?.length?b.palette:b.baseColor,world.strength,b.materialId,system.time,shape.id,!growing);}c.restore();}});
+ else{if(growing)c.globalAlpha=Math.min(1,visibility*2.8);drawFilm(c,r,b.palette?.length?b.palette:b.baseColor,world.strength,b.materialId,system.time,shape.id,!growing,b.feel??"morph",b.age);}c.restore();}});
  }
 }
 

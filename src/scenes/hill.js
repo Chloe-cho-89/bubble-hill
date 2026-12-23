@@ -45,6 +45,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  const book=selection?.gifts;
  book?.startWalk();
  if(selection)applyCharacter(world,selection);
+ world.shapePreference=selection?.shapePreference;
  if(book?.has(selection.shapeId))world.appearance.shapeId=selection.shapeId;
  renderer.update(world,viewport.width,viewport.height);
  let storage=null;
@@ -100,7 +101,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   // Scope the reused fitting controls to this dialog, with unique document IDs.
   const heading=form.querySelector('h1');
   heading.id='hill-shape-title';form.setAttribute('aria-labelledby',heading.id);
-  const fittingState={...selection,palette:world.palette,soapColor:world.appearance.baseColor,shapeId:world.appearance.shapeId};
+  const fittingState={...selection,materialId:world.appearance.materialId,palette:world.palette,soapColor:world.appearance.baseColor,shapeId:world.appearance.shapeId};
   fitting=mountShapeSelect(form,fittingState,()=>{world.appearance.shapeId=fittingState.shapeId;gifts?.refresh();dialog.close();});
   for(const el of form.querySelectorAll('[id]'))if(el!==heading)el.id='hill-'+el.id;
   dialog.showModal();heading.focus();

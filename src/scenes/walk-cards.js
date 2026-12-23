@@ -22,11 +22,11 @@ export function setupSoundCard(dialog,audio){
  sync();
 }
 
-export function paintEffect(canvas,id,color,time){
+export function paintEffect(canvas,id,color,time,shape='circle',feel='morph'){
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  c.clearRect(0,0,w,h);c.save();
  c.translate(w/2,h*(.5+.022*Math.sin(time*.9)));
- drawFilm(c,h*.42,color,'soft',id,time);
+ drawFilm(c,h*.42,color,'soft',id,time,shape,true,feel,time%5.8);
  c.restore();
 }
 
@@ -41,8 +41,9 @@ export function mountEffectCard(elements,world,book,gifts,input,ads){
  let chosen,stop,time=0,revision=0;
  function draw(){
   const color=world.palette?.length?world.palette:world.appearance.baseColor;
-  paintEffect(preview,chosen,color,time);
-  for(const el of options)paintEffect(el.querySelector('canvas'),el.dataset.material,color,time);
+  const shape=world.appearance.shapeId,feel=world.shapePreference?.value;
+  paintEffect(preview,chosen,color,time,shape,feel);
+  for(const el of options)paintEffect(el.querySelector('canvas'),el.dataset.material,color,time,shape,feel);
  }
  function choose(id){
   chosen=id;const token=++revision;

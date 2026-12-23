@@ -1,19 +1,14 @@
 import {getCharacter} from '../data/characters.js';
 import {getShape,shapePath} from '../data/shapes.js';
 
-// Same spun-gold and soap silk for the pendant and both fitting screens.
-export function pendant(c,id,r,inks){
- const colors=inks?.length?inks:['#ffdca3','#f5c687','#fff1ba'];
- const grad=c.createLinearGradient?.(-r,-r,r,r);
- const shades=['#edbf82',...colors,'#efb995'];
- shades.forEach((ink,i)=>grad?.addColorStop(i/(shades.length-1),ink));
- c.save();c.globalAlpha*=.92;c.lineJoin='round';
+// Shared raised gold hoop in the fitting room, on the cord and in hand.
+export function pendant(c,id,r){
+ c.save();c.lineJoin=c.lineCap='round';
  shapePath(c,id,r);
- c.strokeStyle=grad??'#f4cc92';c.lineWidth=Math.max(1.55,r*.115);c.stroke();
- c.strokeStyle='#fff9ddaa';c.lineWidth=Math.max(.42,r*.033);c.stroke();
+ c.strokeStyle='#e9ac55';c.lineWidth=r*.165;c.stroke();
+ c.strokeStyle='#fff2cf';c.lineWidth=r*.05;c.stroke();
  c.restore();
 }
-
 // Visual clock only. Never consume a draw from the blower's random stream.
 export function newChallang(random){
  if(!random){
@@ -235,12 +230,12 @@ export function drawFriend(m){
    }
    c.stroke();
    if(front>.05){
-    const near=Math.max(-radius,Math.min(radius,28-ry));
+    const top=m.appearance.shapeId==='circle'?-1:getShape(m.appearance.shapeId).points[0][1];
+    const near=Math.max(radius*top,Math.min(radius,28-ry));
     c.beginPath();c.moveTo(100*side,28);c.lineTo(rx,ry+near);c.stroke();
    }
    c.save();c.translate(rx,ry);c.scale(Math.max(.44,front),1);
-   shapePath(c,m.appearance.shapeId,radius);
-   c.strokeStyle='#efb867';c.lineWidth=3.45;c.lineJoin='round';c.stroke();
+   pendant(c,m.appearance.shapeId,radius);
    c.restore();
    const bx=rx-14*s.tilt,by=ry+radius+5;
    dropOval(c,bx,by,10.5,10.5,m.appearance.baseColor??inks[0]);c.strokeStyle='#7a90a877';c.lineWidth=1.4;c.stroke();

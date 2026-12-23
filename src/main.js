@@ -29,6 +29,8 @@ const state=createGameState();let hill=null,soap=null,shapeScene=null;
 const selectRoot=byId('character-select'),soapRoot=byId('soap-making'),hillRoot=byId('world');
 let storage=null;
 try{storage=window.localStorage;}catch{}
+import { shapePreference } from './data/shapes.js';
+state.shapePreference=shapePreference(storage);
 state.gifts=new GiftBook(storage);
 const audio = new HillAudio(storage);
 state.giftAds=new GiftAds(state.gifts,state.adProvider,audio);
