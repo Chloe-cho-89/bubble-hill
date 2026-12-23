@@ -129,34 +129,3 @@ export function hillPaper(renderer,m){
  c.drawImage(bg,shift,0,span,ph,0,0,w,h);
 }
 
-// One smooth tile per colour. Grow only when the backing canvas needs more detail.
-const woolTiles=new Map();
-export function felt(c,x,y,rx,ry,ink,angle=0){
- if(typeof document==='undefined'||!pencilSheet||!document.createElement){
-  pigment(c,x,y,rx,ry,ink);return;
- }
- const transform=c.getTransform?.();
- const scale=transform?Math.max(Math.hypot(transform.a,transform.b),Math.hypot(transform.c,transform.d)):1;
- const diameter=2*Math.max(rx,ry)*scale;
- const resolution=Math.min(1536,96*Math.ceil(Math.max(256,192*scale,diameter*1.2)/96));
- let tile=woolTiles.get(ink);
- if(!tile||tile.width<resolution){
-  tile=document.createElement('canvas');
-  tile.width=tile.height=resolution;
-  const t=tile.getContext('2d');
-  t.setTransform(resolution/192,0,0,resolution/192,resolution/2,resolution/2);
-  t.fillStyle=ink;t.fillRect(-96,-96,192,192);
-  const g=t.createRadialGradient(-34,-42,3,-6,-7,102);
-  g.addColorStop(0,'#fffdf5ad');g.addColorStop(.46,'#fff9ed28');
-  g.addColorStop(.74,'#b1848912');g.addColorStop(1,'#a77d8852');
-  t.fillStyle=g;t.fillRect(-96,-96,192,192);
-  // Keep the original radius opaque. Only the outer 2.5% fades to clear.
-  const rim=t.createRadialGradient(0,0,90,0,0,92.25);
-  rim.addColorStop(0,'#fff');rim.addColorStop(.5,'#ffffff70');rim.addColorStop(1,'#ffffff00');
-  t.globalCompositeOperation='destination-in';
-  t.fillStyle=rim;t.fillRect(-96,-96,192,192);
-  woolTiles.set(ink,tile);
- }
- c.save();c.translate(x,y);if(angle)c.rotate(angle);
- c.drawImage(tile,-rx*96/90,-ry*96/90,rx*192/90,ry*192/90);c.restore();
-}

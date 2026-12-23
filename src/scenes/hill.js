@@ -1,3 +1,4 @@
+import { advanceChallang,newChallang } from '../art/friends.js';
 import { mountGifts } from './gifts.js';
 import { mountShapeSelect } from './shape-select.js';
 import { applyCharacter } from '../core/state.js';
@@ -118,6 +119,8 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   };
   listenExit(button,'click',()=>{
    if(photo.open)return;
+   world.portrait=true;
+   drawScene();
    photo.showModal();
    note.textContent='사진을 담고 있어요.';
    save.hidden=true;share.hidden=true;
@@ -182,13 +185,25 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  listenExit(elements['exit-no'],'click',stay);
  listenExit(exitDialog,'cancel',e=>{e.preventDefault();stay();});
  listenExit(elements['exit-yes'],'click',()=>{if(exitDialog.open){exitDialog.close();onExit();}});
- const stop=startLoop(dt=>{if(selection?.giftAds?.busy||elements['gift-room']?.open||elements['effect-room']?.open||dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open)return;input.update(dt);bubbles.update(dt);
+ const motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+ world.challang=newChallang();
+ const drawScene=()=>renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));
+ const paused=()=>!!(selection?.giftAds?.busy||elements['gift-room']?.open||elements['effect-room']?.open||dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open);
+ const stop=startLoop(dt=>{
+  world.portrait=paused();
+  if(world.portrait){
+   advanceChallang(world.challang,0,world,true,motion?.matches);
+   return;
+  }
+  input.update(dt);bubbles.update(dt);
+  world.blowing=bubbles.active||bubbles.pending>0;
+  advanceChallang(world.challang,dt,world,false,motion?.matches);
   const distance=Math.hypot(world.x-HILL_EXIT.x,world.z-HILL_EXIT.z);
   if(distance>HILL_EXIT.rearm)armed=true;
   if(armed&&distance<HILL_EXIT.enter){armed=false;askExit();}
  },()=>{
   syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);
-  renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));elements.blow?.classList.toggle('pressed',bubbles.active);});
+  drawScene();elements.blow?.classList.toggle('pressed',bubbles.active);});
  return {world,bubbles,dispose(){clearTimeout(helpTimer);abortExit.abort();gifts?.dispose();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}effects?.dispose();elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
 }
 

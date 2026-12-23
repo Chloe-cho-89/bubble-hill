@@ -4,7 +4,7 @@ export class HillWorld {
  constructor(){this.x=0;this.z=0;this.yaw=-.25;this.heading=1.20;this.walk=0;this.time=0;this.moving=false;this.target=null;this.lift=0;this.appearance={baseColor:CONFIG.baseColor,materialId:CONFIG.materialId,shapeId:CONFIG.shapeId};}
  rotate(delta){this.yaw=wrap(this.yaw+delta);}
  setTarget(x,z){if(Number.isFinite(x)&&Number.isFinite(z))this.target=limitPoint(x,z);}
- ring(){return {x:this.x+Math.sin(this.heading)*(.24+this.lift*.36),y:.68+this.lift*.55,z:this.z+Math.cos(this.heading)*(.24+this.lift*.36)};}
+ ring(){return {x:this.x+Math.sin(this.heading)*(.73+this.lift*.21),y:.78+this.lift*.425,z:this.z+Math.cos(this.heading)*(.73+this.lift*.21)};}
  clearInput(){this.target=null;this.moving=false;}
  update(dt,move={x:0,y:0}){
   if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.05);this.time+=dt;

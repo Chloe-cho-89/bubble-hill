@@ -1,4 +1,3 @@
-import { felt } from '../art/pencil.js';
 import { SCENERY_FADE } from '../config.js';
 import { OrbitCamera } from './camera.js';
 import { placeholderArt } from '../art/placeholder.js';
@@ -18,7 +17,7 @@ export class HillRenderer extends OrbitCamera {
   const start = this.queue.length;
   enqueue();
   for(let i=start;i<this.queue.length;i++) this.queue[i].propOpacity = opacity;
- } blob(p,rx,ry,color,wool=false){const v=this.project(p);if(!v)return;this.queue.push({d:v.d,draw:()=>{const ctx=this.ctx;if(wool)return felt(ctx,v.x,v.y,rx*v.scale,ry*v.scale,color);ctx.beginPath();ctx.ellipse(v.x,v.y,Math.max(.2,rx*v.scale),Math.max(.2,ry*v.scale),0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}});}
+ } blob(p,rx,ry,color){const v=this.project(p);if(!v)return;this.queue.push({d:v.d,draw:()=>{const ctx=this.ctx;ctx.beginPath();ctx.ellipse(v.x,v.y,Math.max(.2,rx*v.scale),Math.max(.2,ry*v.scale),0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}});}
  shadow(point,rx,ry,ink){
   const p=this.project(point);if(!p)return;
   this.queue.push({d:p.d,draw:()=>{
@@ -28,12 +27,6 @@ export class HillRenderer extends OrbitCamera {
    shade.addColorStop(0,ink+'63');shade.addColorStop(.47,ink+'46');shade.addColorStop(1,ink+'00');
    c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
   }});
- }
- arm(a,b,color){
-  const p=this.project(a),q=this.project(b);if(!p||!q)return;
-  const radius=.115*q.scale;
-  this.queue.push({d:Math.min(p.d,q.d)-.025,draw:()=>felt(this.ctx,(p.x+q.x)/2,(p.y+q.y)/2,
-   radius,Math.hypot(p.x-q.x,p.y-q.y)/2+radius*.88,color,Math.atan2(p.x-q.x,q.y-p.y))});
  }
  line(points,color,width=0.025,closed=false){const ps=points.map(p=>this.project(p));if(ps.some(p=>!p))return;this.queue.push({d:ps.reduce((s,p)=>s+p.d,0)/ps.length,draw:()=>{const c=this.ctx;c.beginPath();ps.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));if(closed)c.closePath();c.strokeStyle=color;c.lineWidth=Math.max(.8,ps[0].scale*width);c.lineCap='round';c.lineJoin='round';c.stroke();}});}
 
