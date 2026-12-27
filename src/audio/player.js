@@ -10,7 +10,7 @@ const popNames=['pop1','pop2','pop3'];
 function soundSettings(s){
  const level=v=>Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):60;
  return {music:s?.music!==false,effects:s?.effects!==false,
-  track:Object.hasOwn(SOUND.tracks,s?.track)?s.track:'piano',
+  track:Object.hasOwn(SOUND.tracks,s?.track)?s.track:'breeze',
   musicLevel:level(s?.musicLevel),effectsLevel:level(s?.effectsLevel)};
 }
 function glide(param,value,now,duration){
@@ -30,10 +30,10 @@ export class HillAudio {
   this.buffers=new Map();this.effects=new Set();this.voices=new Set();this.lastEffect={};
   let saved;
   try{saved=JSON.parse(storage?.getItem(SOUND.key));}catch{}
-  this.settings=soundSettings(saved);
-  if(saved?.track&&saved.track!==this.settings.track)this.save();
+  this.settings=soundSettings(saved?.trackRevision===2?saved:{...saved,track:'breeze'});
+  if(saved?.trackRevision!==2||saved.track!==this.settings.track)this.save();
  }
- save(){try{this.storage?.setItem(SOUND.key,JSON.stringify(this.settings));}catch{}}
+ save(){try{this.storage?.setItem(SOUND.key,JSON.stringify({...this.settings,trackRevision:2}));}catch{}}
  start(){
   try{
    if(!this.ctx){

@@ -11,9 +11,17 @@ function localDay(ms){
 export class GiftBook {
  constructor(storage,now=Date.now,rules=GIFT_RULES){
   this.storage=storage;this.now=now;this.rules=rules;this.walk=new Set();
-  this.raw=null;this.data={day:0,meter:0,progress:0,welcome:false,ads:0,pending:0,until:{},receipts:[]};
+  this.raw=undefined;this.reload();
+ }
+ reload(){
+  const {storage,rules,now}=this;
+  let raw=null;
+  try{raw=storage?.getItem(rules.key)??null;}
+  catch{this.storage=null;}
+  if(this.raw!==undefined&&(!this.storage||this.raw===raw))return;
+  this.raw=raw;
+  this.data={day:0,meter:0,progress:0,welcome:false,ads:0,pending:0,until:{},receipts:[]};
   try{
-   this.raw=storage?.getItem(rules.key)??null;
    const d=JSON.parse(this.raw);
    if(!d||![d.day,d.meter,d.ads,d.pending].every(n=>Number.isSafeInteger(n)&&n>=0&&n<100000000))return;
    if(d.meter>rules.meterLimit||d.ads>rules.adLimit||d.pending>100000||
@@ -35,19 +43,31 @@ export class GiftBook {
   const day=localDay(this.now());
   return this.data.day===day?this.data:{...this.data,day,meter:0,progress:0,ads:0};
  }
+ // Serialize live tabs across the entire read / decide / write operation.
+ run(action){
+  const locks=globalThis.window?.navigator?.locks;
+  if(!this.storage||!locks?.request)return action();
+  let entered=false;
+  return locks.request(this.rules.key,()=>{entered=true;return action();}).catch(error=>{
+   if(entered)throw error;
+   return action();
+  });
+ }
  commit(next){
-  try{
-   if((this.storage.getItem(this.rules.key)??null)!==this.raw)throw Error('stale gift data');
-   const raw=JSON.stringify(next);
-   this.storage.setItem(this.rules.key,raw);this.raw=raw;this.failed=false;
-  }
-  catch{this.failed=true;return false;}
-  this.data=next;return true;
+  const raw=JSON.stringify(next);
+  try{this.storage?.setItem(this.rules.key,raw);}
+  catch{this.storage=null;} // Keep the visit's state even with blocked/quota-limited storage.
+  this.raw=raw;this.data=next;return true;
  }
  startWalk(){
-  const d=this.daily();
-  if(!d.welcome)this.commit({...d,welcome:true,pending:d.pending+1});
-  this.inWalk=true;this.walk=new Set(giftIds.filter(id=>this.data.until[id]>this.now()));}
+  this.reload();
+  this.inWalk=true;this.walk=new Set(giftIds.filter(id=>this.data.until[id]>this.now()));
+  return this.run(()=>{
+   this.reload();
+   const d=this.daily();
+   if(!d.welcome)this.commit({...d,welcome:true,pending:d.pending+1});
+  });
+ }
  endWalk(){this.inWalk=false;this.walk.clear();}
  has(id){return giftIds.includes(id)&&(this.walk.has(id)||this.data.until[id]>this.now());}
  left(id){
@@ -56,6 +76,7 @@ export class GiftBook {
   return m<=0?'이번 산책까지':m>=60?Math.floor(m/60)+'시간 남음':m+'분 남음';
  }
  earn(cm){
+  this.reload();
   const d=this.daily();
   if(!Number.isFinite(cm)||cm<100||d.meter>=this.rules.meterLimit)return false;
   const progress=cm>=this.rules.instantCm?this.rules.meterGoal:d.progress+1;
@@ -63,6 +84,7 @@ export class GiftBook {
   return this.commit({...d,progress,meter:d.meter+earned,pending:d.pending+earned});
  }
  grant(id,receipt=null){
+  this.reload();
   const d=this.daily(),ad=receipt!==null;
   if(!giftIds.includes(id)||this.has(id))return false;
   if(ad?(!this.canAd()||typeof receipt!=='string'||!receipt||receipt.length>128||d.receipts.includes(receipt)):!d.pending)return false;

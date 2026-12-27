@@ -7,7 +7,7 @@ export function bindMovement({canvas,stick,knob,left,right,blow},world,camera,vi
  const listen=(el,type,fn)=>{el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn));};
  function capture(el,e){if(!pointers.start(e.pointerId,e.clientX,e.clientY))return false;captures.set(e.pointerId,el);el.setPointerCapture(e.pointerId);return true;}
  function release(id){if(blowing.delete(id)&&!blowing.size&&!keyBlow)blower?.stop();const el=captures.get(id);captures.delete(id);pointers.end(id);turns.delete(id);if(drag?.id===id)drag=null;if(stickId===id){stickId=null;origin=null;move={x:0,y:0};knob.style.transform='';}if(el?.hasPointerCapture(id))el.releasePointerCapture(id);}
- function clear(){keyBlow=false;blower?.cancel();for(const id of [...captures.keys()])release(id);keys.clear();world.clearInput();}
+ function clear(discard=false){keyBlow=false;blower?.cancel(discard===true);for(const id of [...captures.keys()])release(id);keys.clear();world.clearInput();}
  const primary=e=>e.button===0||e.pointerType==='touch';
  const position=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
  listen(canvas,'pointerdown',e=>{if(!primary(e)||drag||!capture(canvas,e))return;e.preventDefault();drag={id:e.pointerId,last:position(e),distance:0};});
@@ -23,5 +23,5 @@ export function bindMovement({canvas,stick,knob,left,right,blow},world,camera,vi
  listen(window,'keyup',e=>{keys.delete(e.code);if(keyBlow&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();keyBlow=false;if(!blowing.size)blower?.stop();}});
  listen(window,'blur',clear);listen(window,'pagehide',clear);listen(document,'visibilitychange',()=>{if(document.hidden)clear()});
  const offResize=viewport.subscribe((before,after)=>{if(shouldResetViewport(before,after))clear();else if(drag)drag=null;camera.update(world,after.width,after.height)});
- return {update(dt){world.rotate((Array.from(turns.values()).reduce((a,b)=>a+b,0)+(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0))*dt*.8);world.update(dt,{x:move.x+(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),y:move.y+(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0)})},clear,dispose(){clear();offResize();listeners.forEach(fn=>fn())}};
+ return {update(dt){world.rotate((Array.from(turns.values()).reduce((a,b)=>a+b,0)+(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0))*dt*.8);world.update(dt,{x:move.x+(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),y:move.y+(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0)})},clear,dispose(){clear(true);offResize();listeners.forEach(fn=>fn())}};
 }

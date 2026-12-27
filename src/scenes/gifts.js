@@ -22,8 +22,7 @@ export function mountGifts(elements,book,world,blower,input,ads){
   schedule();
   button.hidden=!book.data.pending;
   button.textContent='선물이 도착했어요'+(book.data.pending>1?' · '+book.data.pending+'개':'');
-  if(book.failed)hint.textContent='선물을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.';
-  else if(inspected)hint.textContent=giftGuide(book.rules);
+  if(inspected)hint.textContent=giftGuide(book.rules);
   else hint.textContent=[world.appearance.shapeId,world.appearance.materialId].filter(id=>book.has(id)).map(id=>GIFTS[id]+' '+book.left(id)).join(' · ');
  }
  function equip(id){
@@ -45,10 +44,11 @@ export function mountGifts(elements,book,world,blower,input,ads){
    const icon=document.createElement('span');
    icon.innerHTML=sketch(id);item.append(icon);
    if(!item.disabled)available++;
-   item.onclick=()=>{
+   item.onclick=()=>book.run(()=>{
+    if(abort.signal.aborted||!dialog.open)return;
     if(!book.grant(id)){status.textContent='선물을 저장하지 못했어요. 다시 시도해 주세요.';return;}
     equip(id);dialog.close();elements.canvas.focus();
-   };
+   });
    list.append(item);
   }
   if(!available)status.textContent='모두 쓰고 있어요. 선물은 간직해 둘게요.';
@@ -75,12 +75,36 @@ export function mountGifts(elements,book,world,blower,input,ads){
   meter.setAttribute('aria-label','오늘 모은 방울 '+amount+' / '+book.rules.meterGoal+' · '+meter.title);
   dots.forEach((dot,i)=>dot.classList.toggle('filled',i<amount));
  }
- blower.onMeter=cm=>{book.earn(cm);syncProgress();refresh();};
+ blower.canCollect=()=>{book.reload();return book.daily().meter<book.rules.meterLimit;};
+ blower.onMeter=(cm,fresh,dream)=>{
+  const attempt=blower.assist?.attempts;
+  return book.run(()=>{
+   const counted=book.earn(cm);
+   if(abort.signal.aborted)return;
+   syncProgress();refresh();
+   if(dream||blower.assist?.attempts!==attempt)return;
+   if(!counted){
+    if(blower.noticeText==='1m 돌파! 지금 놓으면 모여요')blower.announce('1m 돌파!');
+    return;
+   }
+   const d=book.daily(),score=d.progress+'/'+book.rules.meterGoal;
+   blower.announce?.(d.meter?'선물이 도착했어요!':
+    (fresh?'새 기록! · 모은 방울 ':'방울 하나 모았어요 · ')+score);
+  });
+ };
+ function reconcile(){
+  book.reload();
+  if(book.daily().meter&&blower.noticeText==='1m 돌파! 지금 놓으면 모여요')blower.noticeText='1m 돌파!';
+  syncProgress();refresh();
+ }
+ globalThis.window?.addEventListener?.('storage',event=>{
+  if(!event.key||event.key===book.rules.key)reconcile();
+ },{signal:abort.signal});
  listen(ad,async()=>{const id=inspected;ad.hidden=true;if(await ads.show(id))equip(id);else refresh();});
  ad.hidden=true;
  refresh();
- for(const event of ['pageshow','focus'])globalThis.window?.addEventListener?.(event,refresh,{signal:abort.signal});
- globalThis.document?.addEventListener?.('visibilitychange',refresh,{signal:abort.signal});
+ for(const event of ['pageshow','focus'])globalThis.window?.addEventListener?.(event,reconcile,{signal:abort.signal});
+ globalThis.document?.addEventListener?.('visibilitychange',reconcile,{signal:abort.signal});
  return {
   select(id){
    const token=++revision;ad.hidden=true;inspected=null;
@@ -93,6 +117,6 @@ export function mountGifts(elements,book,world,blower,input,ads){
    refresh();
   },
   refresh,syncProgress,
-  dispose(){meter?.replaceChildren();ad.hidden=true;clearTimeout(timer);revision++;abort.abort();blower.onMeter=null;if(dialog.open)dialog.close();list.replaceChildren();book.endWalk();}
+  dispose(){meter?.replaceChildren();ad.hidden=true;clearTimeout(timer);revision++;abort.abort();blower.canCollect=blower.onMeter=null;if(dialog.open)dialog.close();list.replaceChildren();book.endWalk();}
  };
 }

@@ -95,18 +95,19 @@ export class HillBlower extends HoopBubbles {
   if(!this.reached150)this.assist.miss150=Math.min(Number.MAX_SAFE_INTEGER,this.assist.miss150+1);
   if(record){
    this.refreshDay();const size=b.radius/CONFIG.hoopRadius;
-   if(size>this.record.today||size>this.record.best){
+   const fresh=size>this.record.today||size>this.record.best;
+   if(fresh){
     this.sparkUntil=this.time+SINGLE.celebrationSeconds;
     const milestone=this.noticeUntil>this.time && ['1m 돌파!','전설의 방울!'].includes(this.noticeText)?this.noticeText+' · ':'';
     this.announce(milestone+'새 기록!');
    }
-   if(size*SINGLE.cmPerHoop>=100)this.onMeter?.(size*SINGLE.cmPerHoop);
+   if(size*SINGLE.cmPerHoop>=100)this.onMeter?.(size*SINGLE.cmPerHoop,fresh,b.dream);
    this.record.today=Math.max(this.record.today,size);this.record.best=Math.max(this.record.best,size);
   }
   this.save();
  }
  stop(){this.waitForRelease=false;this.release(true);super.stop();}
- cancel(){this.release(false);super.cancel();}
+ cancel(discard=false){this.release(!discard);super.cancel();}
  update(dt){
   if(this.mode==='stream')return super.update(dt);
   if(!Number.isFinite(dt)||dt<=0)return;
@@ -121,7 +122,7 @@ export class HillBlower extends HoopBubbles {
   b.radius=CONFIG.hoopRadius*multiple;b.age+=dt;this.anchor();
   b.wobble=SINGLE.wobble*(1-Math.exp(-burstLoad(multiple,this.median,this.assist.miss150)));
   this.items.push(b);
-  if(!this.reached100 && multiple>=10){this.reached100=true;this.assist.seen100=true;this.announce('1m 돌파!');this.save();}
+  if(!this.reached100 && multiple>=10){this.reached100=true;this.assist.seen100=true;this.announce(this.canCollect?.()?'1m 돌파! 지금 놓으면 모여요':'1m 돌파!');this.save();}
   if(!this.reached150 && multiple>=15){this.reached150=true;this.assist.miss150=0;this.announce('전설의 방울!');this.save();}
   if(multiple>=SINGLE.cap){
    b.dream=true;b.vy*=.58;
@@ -131,6 +132,7 @@ export class HillBlower extends HoopBubbles {
   }
   if(multiple>=this.burstSize){
    if(multiple>=9 && multiple<10)this.announce('아깝다! 1m까지 '+Math.ceil((10-multiple)*SINGLE.cmPerHoop)+'cm');
+   if(multiple>=10&&this.canCollect?.())this.announce('아깝다! 터지기 전에 놓아야 모여요');
    this.popSize=multiple;this.popUntil=this.time+1.6;
    this.release(false);b.popAge=0;this.onPop?.();
   }

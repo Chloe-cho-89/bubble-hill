@@ -25,7 +25,7 @@ export function paintHillNotice(view,notice,portrait,time,reduced){
  const fresh=notice.classList.contains('new-record');
  c.fillStyle='#503347';c.shadowColor='#fff8e8';
  c.shadowBlur=fresh&&!reduced?5+3*Math.sin(time*7.85):4;
- const y=Math.min(141,Math.max(116,height*.32));
+ const y=Math.min(145,Math.max(136,height*.32));
  c.strokeStyle='#fff8e8cb';c.lineWidth=3;c.lineJoin='round';
  c.strokeText(notice.textContent,width/2,y,width-24);
  c.fillText(notice.textContent,width/2,y,width-24);c.restore();
@@ -43,7 +43,7 @@ export function snapshotCanvas(source){
 export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  const viewport=createViewport(elements.canvas),world=new HillWorld(),renderer=new HillRenderer(viewport,art);
  const book=selection?.gifts;
- book?.startWalk();
+ const welcome=book?.startWalk();
  if(selection)applyCharacter(world,selection);
  world.shapePreference=selection?.shapePreference;
  if(book?.has(selection.shapeId))world.appearance.shapeId=selection.shapeId;
@@ -76,6 +76,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  syncMode();
  const input=bindMovement(elements,world,renderer,viewport,bubbles);
  const gifts=mountGifts(elements,book,world,bubbles,input,selection?.giftAds);
+ welcome?.then(()=>gifts?.refresh());
  const effects=mountEffectCard(elements,world,book,gifts,input,selection?.giftAds);
  const soapDialog=elements['hill-soaps'];
  const soaps=mountSoapCollection({button:elements['browse-soaps'],dialog:soapDialog,storage,
@@ -200,6 +201,16 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  listenExit(elements['exit-no'],'click',stay);
  listenExit(exitDialog,'cancel',e=>{e.preventDefault();stay();});
  listenExit(elements['exit-yes'],'click',()=>{if(exitDialog.open){exitDialog.close();onExit();}});
+ const zoomButton=elements['view-distance'];
+ function labelDistance(){
+  if(!zoomButton)return;
+  const labels=['가까이','조금 멀리','멀리'];
+  zoomButton.dataset.step=renderer.step;
+  zoomButton.title=labels[(renderer.step+1)%3]+' 보기';
+  zoomButton.setAttribute('aria-label',zoomButton.title+' · 지금 '+labels[renderer.step]);
+ }
+ labelDistance();
+ listenExit(zoomButton,'click',()=>{renderer.cycleDistance(motion?.matches);labelDistance();});
  const motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  world.challang=newChallang();
  const drawScene=()=>{
@@ -213,7 +224,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
    advanceChallang(world.challang,0,world,true,motion?.matches);
    return;
   }
-  input.update(dt);bubbles.update(dt);
+  renderer.advanceDistance(dt,motion?.matches);input.update(dt);bubbles.update(dt);
   world.blowing=bubbles.active||bubbles.pending>0;
   advanceChallang(world.challang,dt,world,false,motion?.matches);
   const distance=Math.hypot(world.x-HILL_EXIT.x,world.z-HILL_EXIT.z);
