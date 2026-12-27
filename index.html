@@ -10,7 +10,7 @@
 <label class="character-card"><input type="radio" name="character" value="cloud" checked><canvas class="character-preview" aria-hidden="true"></canvas><strong>하늘 구슬 친구</strong><span>크림빛 방울 몸</span><small>무료</small></label>
 <label class="character-card"><input type="radio" name="character" value="peach"><canvas class="character-preview" aria-hidden="true"></canvas><strong>복숭아 구슬 친구</strong><span>연보랏빛 방울 몸</span><small>무료</small></label>
 </fieldset>
-<button id="locked-character" class="locked-card" type="button"><i data-icon="lock"></i> 새로운 친구 <span>잠김 · 준비 중</span></button>
+<button id="locked-character" hidden class="locked-card" type="button"><i data-icon="lock"></i> 새로운 친구 <span>잠김 · 준비 중</span></button>
 <p id="selection-status" role="status" aria-live="polite"></p><div class="selection-actions"><button id="enter-hill" type="button">비눗물 만들러 가기</button></div>
 </div></section>
 <section id="soap-making" hidden aria-labelledby="soap-title"><header><div><small>언덕 위의 비눗방울</small><h1 id="soap-title" tabindex="-1">나만의 비눗물</h1></div></header>
@@ -25,9 +25,15 @@
 <dialog id="sound-settings" class="walk-card" aria-labelledby="sound-title"><button class="tool-x" aria-label="소리 설정 닫기" data-dismiss>×</button>
 <h2 id="sound-title">소리 설정</h2>
 <button role="switch" id="music-enabled" data-setting="music">배경음악<span aria-hidden="true"></span></button>
+<label>음악 크기<input aria-label="음악 크기" type="range" min="0" max="100" value="60" data-level="musicLevel"><span>60%</span></label>
+<div class="tool-grid" role="group" aria-label="산책 음악">
+<button data-track="piano"><i data-icon="sound"></i>포근한 피아노</button>
+<button data-track="guitar"><i data-icon="sound"></i>노을 기타</button>
+<button data-track="breeze"><i data-icon="sound"></i>바람과 작은 음</button>
+<button data-track="wind"><i data-icon="sound"></i>바람만</button>
+</div>
 <button role="switch" id="effects-enabled" data-setting="effects">효과음<span aria-hidden="true"></span></button>
-<p>산책 음악</p>
-<div class="tool-grid"><button data-track="dusk"><i data-icon="sound"></i>노을에 머물다</button><button data-track="meadow"><i data-icon="sound"></i>풀잎 사이로</button></div>
+<label>효과음 크기<input aria-label="효과음 크기" type="range" min="0" max="100" value="60" data-level="effectsLevel"><span>60%</span></label>
 <button class="walk-primary" data-dismiss>산책 계속</button></dialog>
 <dialog id="effect-room" class="walk-card" aria-labelledby="effect-title"><button class="tool-x" aria-label="방울 효과 닫기" data-dismiss>×</button>
 <h2 id="effect-title">방울 효과 고르기</h2>
@@ -48,7 +54,7 @@
 <button type="button" id="browse-shapes" aria-haspopup="dialog"><i data-icon="hoop"></i>틀</button>
 <button id="film-view" aria-haspopup="dialog" aria-controls="effect-room"><i data-icon="magic"></i>방울 효과</button><button type="button" id="browse-soaps" aria-label="비눗물 바꾸기" aria-controls="hill-soaps" aria-haspopup="dialog" aria-expanded="false"><span class="soap-bottle" aria-hidden="true"></span></button><button id="open-sound" type="button" aria-label="소리 설정" aria-controls="sound-settings" aria-haspopup="dialog"><i data-icon="sound"></i>소리</button><button type="button" id="ask-exit" aria-haspopup="dialog" aria-controls="exit-confirm"><i data-icon="exit"></i>나가기</button></div></header>
 <section class="stage" aria-label="산책 장면"><canvas tabindex="-1" id="canvas" aria-label="바닥을 눌러 걷고, 좌우로 끌어 둘러보기"></canvas>
-<button id="records" type="button" hidden aria-expanded="true" aria-label="한 방울 기록 접기"><i data-icon="bubbles"></i><span></span></button><output id="bubble-notice" role="status" hidden></output><div class="view"><div><button id="left" aria-label="왼쪽으로 둘러보기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 14 6M4 6v6h6"/></svg></button><button id="right" aria-label="오른쪽으로 둘러보기"><svg style="transform:scaleX(-1)" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 14 6M4 6v6h6"/></svg></button></div></div>
+<button id="records" type="button" hidden aria-expanded="true" aria-label="한 방울 기록 접기"><i data-icon="bubbles"></i><span></span></button><div id="gift-progress" hidden role="img"></div><output id="bubble-notice" role="status" hidden></output><div class="view"><div><button id="left" aria-label="왼쪽으로 둘러보기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 14 6M4 6v6h6"/></svg></button><button id="right" aria-label="오른쪽으로 둘러보기"><svg style="transform:scaleX(-1)" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 14 6M4 6v6h6"/></svg></button></div></div>
 <div class="controls"><div id="stick" role="group" aria-label="이동 방향 패드"><div id="knob"></div><span aria-hidden="true">걷기</span></div></div>
 <button id="camera-shot" type="button" aria-label="산책 사진 찍기" aria-haspopup="dialog"><i data-icon="camera"></i></button><div id="mode" role="group" aria-label="불기 방식"><button data-mode="stream" aria-pressed="true">연속</button><button data-mode="single" aria-pressed="false">한 방울</button></div><button id="blow" aria-label="비눗방울 불기, 길게 누르면 크게">후—</button>
 </section>

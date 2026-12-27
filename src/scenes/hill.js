@@ -221,7 +221,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   if(armed&&distance<HILL_EXIT.enter){armed=false;askExit();}
  },()=>{
   syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);
-  drawScene();elements.blow?.classList.toggle('pressed',bubbles.active);});
+  gifts?.syncProgress();drawScene();elements.blow?.classList.toggle('pressed',bubbles.active);});
  return {world,bubbles,dispose(){clearTimeout(helpTimer);abortExit.abort();gifts?.dispose();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}effects?.dispose();elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
 }
 

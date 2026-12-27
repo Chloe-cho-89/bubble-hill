@@ -24,7 +24,7 @@ for(const color of SOAP_COLORS){
 const byId=id=>document.getElementById(id);
 import { bottleMarkup,sketch } from './art/icons.js';
 for(const slot of document.querySelectorAll('[data-icon]'))slot.innerHTML=sketch(slot.dataset.icon);
-const elements=Object.fromEntries(['gift-open','gift-room','gift-hint','gift-ad','canvas','stick','knob','left','right','walk-help','blow','mode','mode-description','records','bubble-notice','single-panel','risk','film-view','effect-room','camera-shot','photo-room','open-sound','sound-settings','browse-shapes','hill-shapes','browse-soaps','hill-soaps','ask-exit','exit-no','exit-yes','exit-confirm'].map(id=>[id,byId(id)]));
+const elements=Object.fromEntries(['gift-open','gift-progress','gift-room','gift-hint','gift-ad','canvas','stick','knob','left','right','walk-help','blow','mode','mode-description','records','bubble-notice','single-panel','risk','film-view','effect-room','camera-shot','photo-room','open-sound','sound-settings','browse-shapes','hill-shapes','browse-soaps','hill-soaps','ask-exit','exit-no','exit-yes','exit-confirm'].map(id=>[id,byId(id)]));
 const state=createGameState();let hill=null,soap=null,shapeScene=null;
 const selectRoot=byId('character-select'),soapRoot=byId('soap-making'),hillRoot=byId('world');
 let storage=null;

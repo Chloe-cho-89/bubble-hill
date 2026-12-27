@@ -19,6 +19,6 @@ export const SINGLE=Object.freeze({growth:1.25,wobble:.11,defaultRisk:'standard'
  cmPerHoop:10,cap:20,celebrationSeconds:2.5,guaranteeAttempt:5,pityAfter:40,pityStep:.005,pityMax:.12,
  survival:Object.freeze([{size:1,chance:1},{size:10,chance:.2},{size:15,chance:.03},{size:20,chance:.003}])});
 export const SOUND = Object.freeze({
-  key:'bubble-hill.audio.v1', musicGain:.62, maxEffects:2,
+  key:'bubble-hill.audio.v1', tracks:Object.freeze({piano:1,guitar:1.3,breeze:1,wind:1.1}), maxEffects:2,
   cooldown:{breath:1.38,pop:.50,pour:.35,stir:.65}
 });

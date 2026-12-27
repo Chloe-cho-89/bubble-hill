@@ -27,6 +27,21 @@ export function bubbleVisibility(camera,b,p,m){
   return near*overlapAlpha*Math.min(birth,1-.35*large);
  }
 
+function dreamLight(c,r,time,reduced){
+ c.save();
+ const alpha=c.globalAlpha;
+ for(let i=0;i<12;i++){
+  const a=i*2.4,d=r*(.32+.055*i);
+  const pulse=reduced?.35:.5+.5*Math.sin(time*1.9+i*1.7);
+  const s=Math.min(10,Math.max(2,r*.046))*(.55+.45*pulse);
+  c.save();c.translate(Math.cos(a)*d,Math.sin(a)*d);
+  c.globalAlpha=alpha*(.23+.59*pulse);c.fillStyle=i%2?'#fff7c7':'#fff';
+  c.beginPath();c.moveTo(0,-s);
+  for(let j=0;j<4;j++){c.quadraticCurveTo(0,0,s,0);c.rotate(Math.PI/2);}
+  c.fill();c.restore();
+ }
+ c.restore();
+}
 export function queueHoopBubbles(renderer,system,world){
  const c=renderer.ctx;
  renderer.reduceShapeMotion??=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -49,7 +64,8 @@ export function queueHoopBubbles(renderer,system,world){
  const depth=!growing&&!b.hasLeftSilhouette&&character?Math.min(p.d,character.d-CONFIG.birthLayerOffset):p.d;
  renderer.queue.push({d:depth,draw(){const progress=b.popAge===null?0:b.popAge/CONFIG.popSeconds,r=b.radius*p.scale*(1+progress*.16);c.save();c.globalAlpha=visibility*(1-progress);c.translate(p.x,p.y);if(growing)c.scale(wave,1/wave);
  if(b.popAge!==null){c.strokeStyle='#fff8e8';c.lineWidth=.8;for(let i=0;i<6;i++){const a=b.phase+i*Math.PI/3,d=r*(1+progress*.2);c.beginPath();c.moveTo(Math.cos(a)*d,Math.sin(a)*d);c.lineTo(Math.cos(a)*(d+2),Math.sin(a)*(d+2));c.stroke();}}
- else{if(growing)c.globalAlpha=Math.min(1,visibility*2.8);drawFilm(c,r,b.palette?.length?b.palette:b.baseColor,world.strength,b.materialId,system.time,shape.id,!growing,b.feel??"morph",b.age);}c.restore();}});
+ else{if(growing)c.globalAlpha=Math.min(1,visibility*2.8);drawFilm(c,r,b.palette?.length?b.palette:b.baseColor,world.strength,b.materialId,system.time,shape.id,!growing,b.feel??"morph",b.age);
+ if(b.dream)dreamLight(c,r,b.age,renderer.reduceShapeMotion?.matches);}c.restore();}});
  }
 }
 

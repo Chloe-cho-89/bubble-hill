@@ -1,10 +1,20 @@
 import { drawFilm } from '../bubbles/film.js';
 import { startLoop } from '../core/loop.js';
-import { GIFTS } from '../gifts.js';
+import { GIFTS,giftGuide } from '../gifts.js';
 
 export function setupSoundCard(dialog,audio){
  const switches=dialog.querySelectorAll('[data-setting]');
  const tracks=dialog.querySelectorAll('[data-track]');
+ for(const slider of dialog.querySelectorAll('[data-level]')){
+  const key=slider.dataset.level;
+  const update=()=>{
+   const percent=slider.value+'%';
+   slider.nextElementSibling.textContent=percent;
+   slider.setAttribute('aria-valuetext',percent);
+  };
+  slider.value=String(audio.settings[key]);update();
+  slider.oninput=()=>{audio.configure({[key]:Number(slider.value)});update();};
+ }
  function sync(){
   for(const el of switches){
    const on=audio.settings[el.dataset.setting];
@@ -54,7 +64,7 @@ export function mountEffectCard(elements,world,book,gifts,input,ads){
    el.setAttribute('aria-label',name(key)+(allowed(key)?'':' 미리보기'));
   }
   const usable=allowed(id);
-  status.textContent=!usable?name(id)+' 미리보기 · 1m 방울을 날리면 하루 쓸 수 있어요':
+  status.textContent=!usable?name(id)+' 미리보기 · '+giftGuide():
     id==='basic'?'지금 병에 담긴 색 그대로 불어요.':name(id)+' · '+book.left(id);
   apply.textContent=name(usable?id:world.appearance.materialId)+' · 산책 계속';
   ad.hidden=true;

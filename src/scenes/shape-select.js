@@ -1,3 +1,4 @@
+import { giftGuide } from '../gifts.js';
 import { soapPalette } from '../data/soap-colors.js';
 import { sketch } from '../art/icons.js';
 import { pendant } from '../art/friends.js';
@@ -48,7 +49,7 @@ export function mountShapeSelect(root,state,onEnter){
   enter.textContent=getShape(state.shapeId).name+(state.gifts?.inWalk?' 틀로 산책 계속':' 틀 걸고 언덕으로');
   for(const button of choices.children)button.setAttribute('aria-pressed',String(button.dataset.id===selected.id));
   draw();
-  status.textContent=allowed(id)?selected.name+' 틀을 착용했어요. '+(state.gifts?.left(id)??''):selected.name+' 틀 미리보기 · 1m 방울을 날리면 하루 쓸 수 있어요';
+  status.textContent=allowed(id)?selected.name+' 틀을 착용했어요. '+(state.gifts?.left(id)??''):selected.name+' 틀 미리보기 · '+giftGuide();
 
  }
  function click(e){const button=e.target.closest('button');if(button)choose(button.dataset.id);}

@@ -1,4 +1,7 @@
-export const GIFT_RULES=Object.freeze({hours:24,meterLimit:1,adLimit:3,key:'bubble-hill.gifts.v1'});
+export const GIFT_RULES=Object.freeze({hours:24,meterGoal:5,instantCm:150,meterLimit:1,adLimit:3,key:'bubble-hill.gifts.v1'});
+export function giftGuide(rules=GIFT_RULES){
+ return '1m 이상 '+rules.meterGoal+'번 또는 '+rules.instantCm/100+'m 이상 한 번 날리면 하루 한 번 선물을 받아요';
+}
 export const GIFTS=Object.freeze({aurora:'오로라',glitter:'블링블링',slime:'슬라임',heart:'하트',star:'별',cat:'고양이'});
 const giftIds=Object.keys(GIFTS);
 function localDay(ms){
@@ -8,7 +11,7 @@ function localDay(ms){
 export class GiftBook {
  constructor(storage,now=Date.now,rules=GIFT_RULES){
   this.storage=storage;this.now=now;this.rules=rules;this.walk=new Set();
-  this.raw=null;this.data={day:0,meter:0,ads:0,pending:0,until:{},receipts:[]};
+  this.raw=null;this.data={day:0,meter:0,progress:0,welcome:false,ads:0,pending:0,until:{},receipts:[]};
   try{
    this.raw=storage?.getItem(rules.key)??null;
    const d=JSON.parse(this.raw);
@@ -18,6 +21,9 @@ export class GiftBook {
    const year=Math.floor(d.day/10000),month=Math.floor(d.day/100)%100;
    if(localDay(new Date(year,month-1,d.day%100).getTime())!==d.day)return;
    this.data.day=d.day;this.data.meter=d.meter;this.data.ads=d.ads;this.data.pending=d.pending;
+   this.data.welcome=d.welcome===true;
+   this.data.progress=d.meter>=rules.meterLimit?rules.meterGoal:
+    Number.isInteger(d.progress)&&d.progress>=0&&d.progress<rules.meterGoal?d.progress:0;
    this.data.receipts=d.receipts.filter(x=>typeof x==='string'&&x.length<=128);
    for(const id of giftIds){
     const end=d.until?.[id];
@@ -27,7 +33,7 @@ export class GiftBook {
  }
  daily(){
   const day=localDay(this.now());
-  return this.data.day===day?this.data:{...this.data,day,meter:0,ads:0};
+  return this.data.day===day?this.data:{...this.data,day,meter:0,progress:0,ads:0};
  }
  commit(next){
   try{
@@ -38,7 +44,10 @@ export class GiftBook {
   catch{this.failed=true;return false;}
   this.data=next;return true;
  }
- startWalk(){this.inWalk=true;this.walk=new Set(giftIds.filter(id=>this.data.until[id]>this.now()));}
+ startWalk(){
+  const d=this.daily();
+  if(!d.welcome)this.commit({...d,welcome:true,pending:d.pending+1});
+  this.inWalk=true;this.walk=new Set(giftIds.filter(id=>this.data.until[id]>this.now()));}
  endWalk(){this.inWalk=false;this.walk.clear();}
  has(id){return giftIds.includes(id)&&(this.walk.has(id)||this.data.until[id]>this.now());}
  left(id){
@@ -46,10 +55,12 @@ export class GiftBook {
   const m=Math.ceil((this.data.until[id]-this.now())/60000);
   return m<=0?'이번 산책까지':m>=60?Math.floor(m/60)+'시간 남음':m+'분 남음';
  }
- earn(){
+ earn(cm){
   const d=this.daily();
-  if(d.meter>=this.rules.meterLimit)return false;
-  return this.commit({...d,meter:d.meter+1,pending:d.pending+1});
+  if(!Number.isFinite(cm)||cm<100||d.meter>=this.rules.meterLimit)return false;
+  const progress=cm>=this.rules.instantCm?this.rules.meterGoal:d.progress+1;
+  const earned=Number(progress>=this.rules.meterGoal);
+  return this.commit({...d,progress,meter:d.meter+earned,pending:d.pending+earned});
  }
  grant(id,receipt=null){
   const d=this.daily(),ad=receipt!==null;

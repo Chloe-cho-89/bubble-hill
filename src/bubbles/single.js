@@ -76,7 +76,7 @@ export class HillBlower extends HoopBubbles {
  switchMode(){this.popUntil=0;this.cancel();this.mode=this.mode==='single'?'stream':'single';this.save();}
  announce(text){this.noticeText=text;this.noticeUntil=this.time+SINGLE.celebrationSeconds;}
  start(){
-  if(this.active)return;
+  if(this.active||this.waitForRelease)return;
   this.onBreath?.();
   if(this.mode==='stream')return super.start();
   this.popUntil=0;this.active=true;this.held=0;this.reached100=false;this.reached150=false;
@@ -100,12 +100,12 @@ export class HillBlower extends HoopBubbles {
     const milestone=this.noticeUntil>this.time && ['1m 돌파!','전설의 방울!'].includes(this.noticeText)?this.noticeText+' · ':'';
     this.announce(milestone+'새 기록!');
    }
-   if(size*SINGLE.cmPerHoop>=100)this.onMeter?.();
+   if(size*SINGLE.cmPerHoop>=100)this.onMeter?.(size*SINGLE.cmPerHoop);
    this.record.today=Math.max(this.record.today,size);this.record.best=Math.max(this.record.best,size);
   }
   this.save();
  }
- stop(){this.release(true);super.stop();}
+ stop(){this.waitForRelease=false;this.release(true);super.stop();}
  cancel(){this.release(false);super.cancel();}
  update(dt){
   if(this.mode==='stream')return super.update(dt);
@@ -123,7 +123,13 @@ export class HillBlower extends HoopBubbles {
   this.items.push(b);
   if(!this.reached100 && multiple>=10){this.reached100=true;this.assist.seen100=true;this.announce('1m 돌파!');this.save();}
   if(!this.reached150 && multiple>=15){this.reached150=true;this.assist.miss150=0;this.announce('전설의 방울!');this.save();}
-  if(multiple>=this.burstSize || multiple>=SINGLE.cap){
+  if(multiple>=SINGLE.cap){
+   b.dream=true;b.vy*=.58;
+   this.release(true);this.announce('꿈의 방울!');
+   this.active=false;this.waitForRelease=true;
+   return;
+  }
+  if(multiple>=this.burstSize){
    if(multiple>=9 && multiple<10)this.announce('아깝다! 1m까지 '+Math.ceil((10-multiple)*SINGLE.cmPerHoop)+'cm');
    this.popSize=multiple;this.popUntil=this.time+1.6;
    this.release(false);b.popAge=0;this.onPop?.();

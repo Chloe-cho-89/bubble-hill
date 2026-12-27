@@ -1,5 +1,5 @@
 import { sketch } from '../art/icons.js';
-import { GIFTS } from '../gifts.js';
+import { GIFTS,giftGuide } from '../gifts.js';
 
 export function mountGifts(elements,book,world,blower,input,ads){
  const button=elements['gift-open'],dialog=elements['gift-room'];
@@ -23,7 +23,7 @@ export function mountGifts(elements,book,world,blower,input,ads){
   button.hidden=!book.data.pending;
   button.textContent='선물이 도착했어요'+(book.data.pending>1?' · '+book.data.pending+'개':'');
   if(book.failed)hint.textContent='선물을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.';
-  else if(inspected)hint.textContent='1m 방울을 날리면 하루 쓸 수 있어요';
+  else if(inspected)hint.textContent=giftGuide(book.rules);
   else hint.textContent=[world.appearance.shapeId,world.appearance.materialId].filter(id=>book.has(id)).map(id=>GIFTS[id]+' '+book.left(id)).join(' · ');
  }
  function equip(id){
@@ -55,7 +55,27 @@ export function mountGifts(elements,book,world,blower,input,ads){
   dialog.showModal();
  }
  listen(button,choose);listen(dialog.querySelector('[data-close]'),()=>dialog.close());
- blower.onMeter=()=>{book.earn();refresh();};
+ const meter=elements['gift-progress'];
+ const dots=[];
+ if(meter){
+  meter.title=giftGuide(book.rules);
+  for(let i=0;i<book.rules.meterGoal;i++){
+   const dot=document.createElement('i');meter.append(dot);dots.push(dot);
+  }
+ }
+ let day,amount=-1;
+ function syncProgress(){
+  if(!meter)return;
+  const single=blower.mode==='single';
+  if(meter.hidden===single)meter.hidden=!single;
+  if(!single)return;
+  const d=book.daily();
+  if(day===d.day&&amount===d.progress)return;
+  day=d.day;amount=d.progress;
+  meter.setAttribute('aria-label','오늘 모은 방울 '+amount+' / '+book.rules.meterGoal+' · '+meter.title);
+  dots.forEach((dot,i)=>dot.classList.toggle('filled',i<amount));
+ }
+ blower.onMeter=cm=>{book.earn(cm);syncProgress();refresh();};
  listen(ad,async()=>{const id=inspected;ad.hidden=true;if(await ads.show(id))equip(id);else refresh();});
  ad.hidden=true;
  refresh();
@@ -72,7 +92,7 @@ export function mountGifts(elements,book,world,blower,input,ads){
    }
    refresh();
   },
-  refresh,
-  dispose(){ad.hidden=true;clearTimeout(timer);revision++;abort.abort();blower.onMeter=null;if(dialog.open)dialog.close();list.replaceChildren();book.endWalk();}
+  refresh,syncProgress,
+  dispose(){meter?.replaceChildren();ad.hidden=true;clearTimeout(timer);revision++;abort.abort();blower.onMeter=null;if(dialog.open)dialog.close();list.replaceChildren();book.endWalk();}
  };
 }
