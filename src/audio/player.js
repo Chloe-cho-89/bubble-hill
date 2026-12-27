@@ -30,10 +30,10 @@ export class HillAudio {
   this.buffers=new Map();this.effects=new Set();this.voices=new Set();this.lastEffect={};
   let saved;
   try{saved=JSON.parse(storage?.getItem(SOUND.key));}catch{}
-  this.settings=soundSettings(saved?.trackRevision===2?saved:{...saved,track:'breeze'});
-  if(saved?.trackRevision!==2||saved.track!==this.settings.track)this.save();
+  this.settings=soundSettings(saved?.effectsRevision===3?saved:{...saved,effectsLevel:60});
+  if(saved?.effectsRevision!==3||saved.track!==this.settings.track)this.save();
  }
- save(){try{this.storage?.setItem(SOUND.key,JSON.stringify({...this.settings,trackRevision:2}));}catch{}}
+ save(){try{this.storage?.setItem(SOUND.key,JSON.stringify({...this.settings,trackRevision:2,effectsRevision:3}));}catch{}}
  start(){
   try{
    if(!this.ctx){
@@ -41,7 +41,7 @@ export class HillAudio {
     this.musicBus=this.ctx.createGain();this.effectBus=this.ctx.createGain();
     this.musicBus.connect(this.ctx.destination);this.effectBus.connect(this.ctx.destination);
     this.musicBus.gain.value=this.settings.musicLevel/100;
-    this.effectBus.gain.value=this.settings.effectsLevel/60;
+    this.effectBus.gain.value=this.settings.effectsLevel/120;
    }
   }catch{return;}
   this.active=true;this.sync();
@@ -61,7 +61,7 @@ export class HillAudio {
   if(!this.ctx)return;
   const now=this.ctx.currentTime;
   if(old.musicLevel!==this.settings.musicLevel)glide(this.musicBus.gain,this.settings.musicLevel/100,now,.03);
-  if(old.effectsLevel!==this.settings.effectsLevel)glide(this.effectBus.gain,this.settings.effectsLevel/60,now,.03);
+  if(old.effectsLevel!==this.settings.effectsLevel)glide(this.effectBus.gain,this.settings.effectsLevel/120,now,.03);
   if(!this.settings.effects)this.stopEffects();
   if(old.track!==this.settings.track||old.music!==this.settings.music)this.sync();
  }

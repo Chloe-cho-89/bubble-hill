@@ -1,6 +1,18 @@
 import { sketch } from '../art/icons.js';
 import { GIFTS,giftGuide } from '../gifts.js';
 
+import { SOAP_COLORS } from '../data/soap-colors.js';
+
+const progressTints={sky:'#8fd0f0',peach:'#f8b093',lavender:'#cdb2f0',lemon:'#f6d671',mint:'#90dab7'};
+const tintByInk=new Map(SOAP_COLORS.map(({color,id})=>[color,progressTints[id]]));
+
+export function tintProgress(dots,palette){
+ // A Set keeps the first pour of each colour, even for repeated drops.
+ const tones=[...new Set(palette)].map(ink=>tintByInk.get(ink)).filter(Boolean);
+ if(!tones.length)tones.push('#f7b1bf');
+ dots.forEach((dot,i)=>dot.style.setProperty('--collected',tones[i%tones.length]));
+}
+
 export function mountGifts(elements,book,world,blower,input,ads){
  const button=elements['gift-open'],dialog=elements['gift-room'];
  if(!button||!book)return;
@@ -63,13 +75,18 @@ export function mountGifts(elements,book,world,blower,input,ads){
    const dot=document.createElement('i');meter.append(dot);dots.push(dot);
   }
  }
- let day,amount=-1;
+ let day,amount=-1,lastPalette=null;
  function syncProgress(){
   if(!meter)return;
   const single=blower.mode==='single';
   if(meter.hidden===single)meter.hidden=!single;
   if(!single)return;
   const d=book.daily();
+  // Bottle selection replaces world.palette. Recolour without replaying the fill animation.
+  if(lastPalette!==world.palette||amount<0){
+   tintProgress(dots,world.palette);
+   lastPalette=world.palette;
+  }
   if(day===d.day&&amount===d.progress)return;
   day=d.day;amount=d.progress;
   meter.setAttribute('aria-label','오늘 모은 방울 '+amount+' / '+book.rules.meterGoal+' · '+meter.title);
