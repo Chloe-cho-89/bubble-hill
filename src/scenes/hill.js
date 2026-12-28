@@ -1,4 +1,5 @@
 import { advanceChallang,newChallang } from '../art/friends.js';
+import { colorInvitation } from '../core/first-walk.js';
 import { mountGifts } from './gifts.js';
 import { mountShapeSelect } from './shape-select.js';
 import { applyCharacter } from '../core/state.js';
@@ -18,14 +19,14 @@ export function syncModeDescription(element,mode) {
  if(element)element.textContent=mode==='single'?'꾹 불고, 터지기 전에 놓아요':'방울로 하늘을 마음껏 채워 봐요';
 }
 // A photo always starts with a fresh world-only frame.
-export function paintHillNotice(view,notice,portrait,time,reduced){
+export function paintHillNotice(view,notice,portrait,time,reduced,invite){
  if(portrait||!notice||notice.hidden||!notice.textContent)return;
  const {ctx:c,width,height}=view;
  c.save();c.font='700 16px HillText,sans-serif';c.textAlign='center';c.textBaseline='middle';
  const fresh=notice.classList.contains('new-record');
  c.fillStyle='#503347';c.shadowColor='#fff8e8';
  c.shadowBlur=fresh&&!reduced?5+3*Math.sin(time*7.85):4;
- const y=Math.min(145,Math.max(136,height*.32));
+ const y=invite&&!invite.hidden?invite.offsetTop+invite.offsetHeight+14:Math.min(145,Math.max(136,height*.32));
  c.strokeStyle='#fff8e8cb';c.lineWidth=3;c.lineJoin='round';
  c.strokeText(notice.textContent,width/2,y,width-24);
  c.fillText(notice.textContent,width/2,y,width-24);c.restore();
@@ -40,7 +41,7 @@ export function snapshotCanvas(source){
  frame.getContext('2d').drawImage(source,0,0,frame.width,frame.height);
  return frame;
 }
-export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
+export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null,answer=null){
  const viewport=createViewport(elements.canvas),world=new HillWorld(),renderer=new HillRenderer(viewport,art);
  const book=selection?.gifts;
  const welcome=book?.startWalk();
@@ -51,6 +52,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  let storage=null;
  try{storage=window.localStorage;}catch{}
  const bubbles=new HillBlower(world,Math.random,storage);
+ if(answer)bubbles.mode='stream';
  bubbles.onBreath = () => audio?.effect('breath');
  bubbles.onPop = () => audio?.effect('pop');
  if(elements.risk)elements.risk.value=SINGLE.defaultRisk;
@@ -201,6 +203,18 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  listenExit(elements['exit-no'],'click',stay);
  listenExit(exitDialog,'cancel',e=>{e.preventDefault();stay();});
  listenExit(elements['exit-yes'],'click',()=>{if(exitDialog.open){exitDialog.close();onExit();}});
+ const invite=elements['mix-invite'];
+ const offer=answer?colorInvitation():null;
+ if(offer){
+  const respond=mix=>{
+   if(invite.hidden)return;
+   invite.hidden=true;
+   answer(mix);
+  };
+  listenExit(elements['mix-now'],'click',()=>respond(true));
+  listenExit(elements['mix-later'],'click',()=>respond(false));
+  abortExit.signal.addEventListener('abort',()=>{invite.hidden=true;});
+ }
  const zoomButton=elements['view-distance'];
  function labelDistance(){
   if(!zoomButton)return;
@@ -215,7 +229,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
  world.challang=newChallang();
  const drawScene=()=>{
   renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));
-  paintHillNotice(viewport,elements['bubble-notice'],world.portrait,bubbles.time,motion?.matches);
+  paintHillNotice(viewport,elements['bubble-notice'],world.portrait,bubbles.time,motion?.matches,invite);
  };
  const paused=()=>!!(selection?.giftAds?.busy||elements['gift-room']?.open||elements['effect-room']?.open||dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open);
  const stop=startLoop(dt=>{
@@ -227,6 +241,9 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null){
   renderer.advanceDistance(dt,motion?.matches);input.update(dt);bubbles.update(dt);
   world.blowing=bubbles.active||bubbles.pending>0;
   advanceChallang(world.challang,dt,world,false,motion?.matches);
+  if(offer?.(bubbles.totalEmitted,input.busy||world.blowing||world.moving||renderer.elapsed<.6||bubbles.noticeUntil>bubbles.time)){
+   invite.hidden=false;
+  }
   const distance=Math.hypot(world.x-HILL_EXIT.x,world.z-HILL_EXIT.z);
   if(distance>HILL_EXIT.rearm)armed=true;
   if(armed&&distance<HILL_EXIT.enter){armed=false;askExit();}

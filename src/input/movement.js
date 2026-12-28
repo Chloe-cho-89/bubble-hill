@@ -23,5 +23,5 @@ export function bindMovement({canvas,stick,knob,left,right,blow},world,camera,vi
  listen(window,'keyup',e=>{keys.delete(e.code);if(keyBlow&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();keyBlow=false;if(!blowing.size)blower?.stop();}});
  listen(window,'blur',clear);listen(window,'pagehide',clear);listen(document,'visibilitychange',()=>{if(document.hidden)clear()});
  const offResize=viewport.subscribe((before,after)=>{if(shouldResetViewport(before,after))clear();else if(drag)drag=null;camera.update(world,after.width,after.height)});
- return {update(dt){world.rotate((Array.from(turns.values()).reduce((a,b)=>a+b,0)+(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0))*dt*.8);world.update(dt,{x:move.x+(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),y:move.y+(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0)})},clear,dispose(){clear(true);offResize();listeners.forEach(fn=>fn())}};
+ return {get busy(){return captures.size>0||keys.size>0||keyBlow;},update(dt){world.rotate((Array.from(turns.values()).reduce((a,b)=>a+b,0)+(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0))*dt*.8);world.update(dt,{x:move.x+(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),y:move.y+(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0)})},clear,dispose(){clear(true);offResize();listeners.forEach(fn=>fn())}};
 }
