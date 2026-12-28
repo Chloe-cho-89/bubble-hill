@@ -1,3 +1,4 @@
+import { mountGameLinks } from './share-link.js';
 import { GiftBook, GiftAds } from './gifts.js';
 import { HillAudio } from './audio/player.js';
 import { mountTitle } from './scenes/title.js';
@@ -82,6 +83,7 @@ function chooseCharacter(){
 }
 import { mountCover } from './art/cover.js';
 
+mountGameLinks(document,navigator);
 showTitle();
 mountCover(byId('pencil-title'));
 window.addEventListener('pagehide',e=>{if(!e.persisted){title?.dispose();selection?.dispose();soap?.dispose();shapeScene?.dispose();hill?.dispose();}});
