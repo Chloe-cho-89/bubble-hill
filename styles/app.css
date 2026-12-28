@@ -504,3 +504,39 @@ button,input,select,textarea,dialog{font-family:var(--text)}
  #sound-settings.walk-card .tool-grid button{min-height:48px;flex-direction:row}
  #sound-settings.walk-card .tool-grid{margin:2px 0 9px}
 }
+
+/* The two free landscapes use the same controls as the friend cards. */
+.hill-options{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0;
+ --clear-ink:transparent;--evening:linear-gradient(#bfd7e6,#ffd5b5 70%,#ffecc8);--night:linear-gradient(#56649b,#8580b8 55%,#e3b8c6);
+ --ridge:#b8c6a3;--distant:#edb6ae;--paper-card:#fffaf0;--light:#fff3cd}
+.hill-options legend{font-size:18px;font-weight:700;padding:0;margin:0 auto 12px}
+.hill-options label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:62px;border-radius:20px;
+ background:var(--paper),var(--glass);background-size:208px;border:2px solid var(--clear-ink);font-size:16px;cursor:pointer}
+.hill-options label:has(:checked){border-color:var(--active-plum);background-color:var(--paper-card);font-weight:700}
+.hill-options label:focus-within{outline:2px solid var(--active-plum);outline-offset:2px}
+.hill-options input{margin:0;width:16px;height:16px;accent-color:var(--active-plum)}
+.hill-options span{width:36px;height:36px;border-radius:50%;background:
+ radial-gradient(ellipse 70% 40% at 72% 100%,var(--ridge) 96%,var(--clear-ink)),
+ radial-gradient(ellipse 74% 44% at 20% 100%,var(--distant) 96%,var(--clear-ink)),
+ radial-gradient(circle at 39% 37%,var(--light) 16%,var(--clear-ink) 18%),var(--evening)}
+.hill-options [value=night]+span{--ridge:#728e98;--distant:#a583ab;--evening:
+ radial-gradient(circle at 70% 23%,var(--light) 1px,var(--clear-ink) 1.5px),
+ radial-gradient(circle at 79% 46%,var(--light) .7px,var(--clear-ink) 1.3px),
+ radial-gradient(circle at 24% 16%,var(--light) .7px,var(--clear-ink) 1.3px),var(--night)}
+#selection-status{min-height:0;margin:8px 0 18px}
+@media(max-height:720px){
+ #character-select{padding-top:calc(12px + env(safe-area-inset-top))}
+ #choose-title{margin:8px 0 5px}
+ .selection-intro{margin:6px 0}
+ .character-options{margin:12px 0 6px}
+ .character-preview{max-width:clamp(88px,19vh,134px)}
+ .character-card{padding-block:8px 10px}
+ #selection-status{margin:5px 0 10px}
+ .hill-options{margin-bottom:10px}
+ .hill-options legend{margin-bottom:7px}
+ .hill-options label{min-height:50px}
+}
+@media(max-width:359px){
+ .hill-options label{gap:5px;font-size:14px}
+ .hill-options span{width:29px;height:29px}
+}

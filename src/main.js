@@ -3,7 +3,7 @@ import { HillAudio } from './audio/player.js';
 import { mountTitle } from './scenes/title.js';
 import { mountShapeSelect } from './scenes/shape-select.js';
 import { mountHill } from './scenes/hill.js';
-import { createGameState,readVisit,saveVisit } from './core/state.js';
+import { createGameState,readVisit,saveVisit,readLandscape,chooseLandscape } from './core/state.js';
 import { mountCharacterSelect } from './scenes/character-select.js';
 import { mountSoapMaking } from './scenes/soap-making.js';
 import { SOAP_COLORS } from './data/soap-colors.js';
@@ -31,6 +31,11 @@ let storage=null;
 try{storage=window.localStorage;}catch{}
 import { shapePreference } from './data/shapes.js';
 state.shapePreference=shapePreference(storage);
+state.landscape=readLandscape(storage);
+const hillOptions=document.querySelectorAll('input[name="landscape"]');
+for(const option of hillOptions){
+ option.addEventListener('change',()=>{if(option.checked)chooseLandscape(state,storage,option.value);});
+}
 state.gifts=new GiftBook(storage);
 const audio = new HillAudio(storage);
 state.giftAds=new GiftAds(state.gifts,state.adProvider,audio);
@@ -61,6 +66,7 @@ function showTitle(notice = '') {
   if (!window.matchMedia?.('(any-pointer: coarse)').matches) start.focus({preventScroll:true});
 }
 function chooseCharacter(){
+ for(const option of hillOptions)option.checked=option.value===state.landscape;
  state.stage='character-select';selectRoot.hidden=false;
  selection=mountCharacterSelect({choices:[...document.querySelectorAll('input[name="character"]')],previews:[...document.querySelectorAll('.character-preview')],status:byId('selection-status'),locked:byId('locked-character'),enter:byId('enter-hill')},state,()=>{
  selection.dispose();selectRoot.hidden=true;soapRoot.hidden=false;

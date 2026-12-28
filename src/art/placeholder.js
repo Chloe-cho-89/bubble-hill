@@ -1,5 +1,5 @@
 import { drawFriend } from './friends.js';
-import { hatch, hillPaper, stamp } from './pencil.js';
+import { hatch, hillPaper, stamp, hillTones } from './pencil.js';
 import { HILL_EXIT } from '../config.js';
 export function createScenery(){const scene={landmarks:[]};(function(){
   for(let i=0;i<14;i++){const a=i*Math.PI*2/14,r=i%3===1||i===6?9:12.6;this.landmarks.push({x:Math.sin(a)*r,z:Math.cos(a)*r,type:i===6?1:i%3,scale:.8+(i%4)*.18});}
@@ -8,7 +8,7 @@ export function createScenery(){const scene={landmarks:[]};(function(){
 export function drawBackground(m){hillPaper(this,m);}
 
 // Board and post share one depth and one scenery fade.
-function drawWoodenSign(ctx, board, foot, size, facingLeft) {
+function drawWoodenSign(ctx, board, foot, size, facingLeft, tones) {
   ctx.save();
   ctx.translate(board.x, board.y);
   ctx.scale(size, size);
@@ -25,7 +25,7 @@ function drawWoodenSign(ctx, board, foot, size, facingLeft) {
   ctx.lineTo(baseX + .19, baseY + .02);
   ctx.lineTo(.22, 0);
   ctx.closePath();
-  ctx.fillStyle = '#ac8268';
+  ctx.fillStyle = tones.post;
   ctx.fill();
   ctx.stroke();
 
@@ -43,7 +43,7 @@ function drawWoodenSign(ctx, board, foot, size, facingLeft) {
   ctx.lineTo(2.38, -.84);
   ctx.quadraticCurveTo(2.30, -.94, 2.15, -.93);
   ctx.closePath();
-  ctx.fillStyle = '#dcba98';
+  ctx.fillStyle = tones.board;
   ctx.fill();
   ctx.save();ctx.clip();ctx.scale(1/size,1/size);
   hatch(ctx,-4*size,-size,8*size,2*size);
@@ -60,7 +60,7 @@ function drawWoodenSign(ctx, board, foot, size, facingLeft) {
   ctx.stroke();
   ctx.restore();
 
-  ctx.fillStyle = '#48333a';
+  ctx.fillStyle = tones.id==='night'?'#302036':'#48333a';
   ctx.font = '.94px HillText,sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -69,32 +69,33 @@ function drawWoodenSign(ctx, board, foot, size, facingLeft) {
 }
 
 export function drawScenery(m){
+  const tones=hillTones(m.landscape);
   const board = this.project({...HILL_EXIT, y:1.05});
   const foot = this.project({...HILL_EXIT, y:0});
   if (board && foot) {
     const size = Math.max(12, Math.min(26, board.scale * .36));
     const facingLeft = HILL_EXIT.x * this.right.x + HILL_EXIT.z * this.right.z < 0;
     this.queueProp(HILL_EXIT, 3.25 * size / board.scale, m, () => {
-      this.queue.push({d:board.d, draw:() => drawWoodenSign(this.ctx, board, foot, size, facingLeft)});
+      this.queue.push({d:board.d, draw:() => drawWoodenSign(this.ctx, board, foot, size, facingLeft, tones)});
     });
   }
   // Soft stepping stones describe a small circular walking area.
-  for(let i=0;i<42;i++){const a=i*Math.PI*2/42;this.blob({x:Math.sin(a)*5.6,y:.01,z:Math.cos(a)*5.6},.11,.035,'#e8e3c8');}
+  for(let i=0;i<42;i++){const a=i*Math.PI*2/42;this.blob({x:Math.sin(a)*5.6,y:.01,z:Math.cos(a)*5.6},.11,.035,tones.stones);}
   const plant=(o,kind,height,aspect,color)=>{
     const p=this.project({...o,y:0});
     if(!p)return;
     const h=p.scale*height,w=h*aspect;
     if(kind==='flower'&&p.x<155&&p.y>this.h-70)return;
     if(p.x+w/2<0||p.x-w/2>this.w||p.y-h>this.h)return;
-    this.queue.push({d:p.d,draw:()=>stamp(this.ctx,kind,p.x,p.y-h*.42,w,h,color)});
+    this.queue.push({d:p.d,draw:()=>stamp(this.ctx,kind,p.x,p.y-h*.42,w,h,color,tones)});
   };
-  for(const f of this.flowers)plant(f,'flower',f.size*4.8,.89,['#fff1cb','#f5b6b3','#d9c6ef'][Math.round(f.x*f.x)%3]);
+  for(const f of this.flowers)plant(f,'flower',f.size*4.8,.89,tones.flowers[Math.round(f.x*f.x)%3]);
   for(const o of this.landmarks)this.queueProp(o,Math.max(1.5,o.scale),m,()=>{
-    if(o.type===0)plant(o,'tree',3.15*o.scale,.8,o.x<0?'#abc198':'#97b59a');
+    if(o.type===0)plant(o,'tree',3.15*o.scale,.8,o.x<0?tones.treeLeft:tones.treeRight);
     else if(o.type===1){
-      plant(o,'rock',.81*o.scale,1.65,'#c7b8ba');
-      plant({...o,x:o.x+.58,z:o.z+.24},'rock',.46,1.58,'#dfc9b6');
-    }else plant(o,'tree',1.86*o.scale,1.04,'#e7b4a3');
+      plant(o,'rock',.81*o.scale,1.65,tones.rock);
+      plant({...o,x:o.x+.58,z:o.z+.24},'rock',.46,1.58,tones.pebble);
+    }else plant(o,'tree',1.86*o.scale,1.04,tones.bush);
   });
   if(m.target){this.blob({x:m.target.x,y:.015,z:m.target.z},.22,.06,'#fff8e4a0');}
 

@@ -11,7 +11,13 @@
 <label class="character-card"><input type="radio" name="character" value="peach"><canvas class="character-preview" aria-hidden="true"></canvas><strong>복숭아 구슬 친구</strong><span>연보랏빛 방울 몸</span><small>무료</small></label>
 </fieldset>
 <button id="locked-character" hidden class="locked-card" type="button"><i data-icon="lock"></i> 새로운 친구 <span>잠김 · 준비 중</span></button>
-<p id="selection-status" role="status" aria-live="polite"></p><div class="selection-actions"><button id="enter-hill" type="button">비눗물 만들러 가기</button></div>
+<p id="selection-status" role="status" aria-live="polite"></p>
+<fieldset class="hill-options">
+<legend>어느 언덕으로 갈까요?</legend>
+<label><input type="radio" name="landscape" value="sunset" checked><span aria-hidden="true"></span>노을 언덕</label>
+<label><input type="radio" name="landscape" value="night"><span aria-hidden="true"></span>별밤 언덕</label>
+</fieldset>
+<div class="selection-actions"><button id="enter-hill" type="button">비눗물 만들러 가기</button></div>
 </div></section>
 <section id="soap-making" hidden aria-labelledby="soap-title"><header><div><small>언덕 위의 비눗방울</small><h1 id="soap-title" tabindex="-1">나만의 비눗물</h1></div></header>
 <div class="soap-content"><div id="saved-soap" hidden><button type="button" id="reuse-soap" aria-label="지난번 비눗물 그대로 쓰기" aria-describedby="saved-recipe"><i id="saved-sample" aria-hidden="true"></i><strong>지난번 비눗물</strong><span id="saved-recipe"></span></button></div><p id="soap-status" role="status" aria-live="polite"></p><div class="soap-colors" aria-label="색 한 방울 더하기"></div>
