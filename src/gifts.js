@@ -30,6 +30,7 @@ export class GiftBook {
    if(localDay(new Date(year,month-1,d.day%100).getTime())!==d.day)return;
    this.data.day=d.day;this.data.meter=d.meter;this.data.ads=d.ads;this.data.pending=d.pending;
    this.data.welcome=d.welcome===true;
+   if(!this.data.welcome&&Number.isFinite(d.walkMs)&&d.walkMs>0&&d.walkMs<60000)this.data.walkMs=d.walkMs;
    this.data.progress=d.meter>=rules.meterLimit?rules.meterGoal:
     Number.isInteger(d.progress)&&d.progress>=0&&d.progress<rules.meterGoal?d.progress:0;
    this.data.receipts=d.receipts.filter(x=>typeof x==='string'&&x.length<=128);
@@ -62,11 +63,20 @@ export class GiftBook {
  startWalk(){
   this.reload();
   this.inWalk=true;this.walk=new Set(giftIds.filter(id=>this.data.until[id]>this.now()));
-  return this.run(()=>{
-   this.reload();
-   const d=this.daily();
-   if(!d.welcome)this.commit({...d,welcome:true,pending:d.pending+1});
-  });
+ }
+ // Absolute checkpoints prevent two tabs adding the same elapsed time twice.
+ saveWalkTime(ms){
+  this.reload();
+  const d=this.daily();
+  if(d.welcome||!Number.isFinite(ms)||ms<=(d.walkMs??0))return false;
+  if(ms<60000){
+   this.commit({...d,walkMs:ms});
+   return false;
+  }
+  const {walkMs,...rest}=d;
+  this.commit({...rest,welcome:true,pending:d.pending+1});
+  this.welcomeDue=true;
+  return true;
  }
  endWalk(){this.inWalk=false;this.walk.clear();}
  has(id){return giftIds.includes(id)&&(this.walk.has(id)||this.data.until[id]>this.now());}
@@ -121,4 +131,21 @@ export class GiftAds {
   }
   return rewarded;
  }
+}
+
+// Use uncapped foreground time, independent of the physics step and frame rate.
+export function walkClock(book,refresh,now=()=>performance.now()){
+ let previous=now(),running=false,elapsed=book.data.walkMs??0,saved=elapsed;
+ return (active,flush=false)=>{
+  const time=now();
+  if(running)elapsed+=Math.max(0,time-previous);
+  previous=time;running=active;
+  if(book.data.welcome)return;
+  elapsed=Math.max(elapsed,book.data.walkMs??0);
+  if(elapsed<=0||(!flush&&elapsed<60000&&elapsed-saved<1000))return;
+  const checkpoint=saved=elapsed;
+  const save=()=>{if(book.saveWalkTime(checkpoint))refresh();};
+  // Navigation may tear down the document before an asynchronous lock runs.
+  if(flush)save();else book.run(save);
+ };
 }

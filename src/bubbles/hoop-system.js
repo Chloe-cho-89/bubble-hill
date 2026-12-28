@@ -2,7 +2,9 @@ import { CONFIG } from '../config.js';
 import { BubbleSystem,advanceBubbles } from './system.js';
 import { getShape } from '../data/shapes.js';
 export class HoopBubbles extends BubbleSystem {
- constructor(world,random=Math.random){super(random);this.world=world;this.active=false;this.held=0;this.credit=0;this.pending=0;this.burstClock=0;}
+ constructor(world,random=Math.random){super(random);this.world=world;
+  world.onRebase=(x,z)=>{for(const bubble of this.items){bubble.x-=x;bubble.z-=z;}};
+  this.active=false;this.held=0;this.credit=0;this.pending=0;this.burstClock=0;}
  start(){if(this.active)return;this.active=true;this.held=0;this.credit=0;this.pending=CONFIG.tapCount;this.burstClock=CONFIG.tapInterval;}
  stop(){this.active=false;this.held=0;this.credit=0;}
  tap(){this.start();this.stop();}

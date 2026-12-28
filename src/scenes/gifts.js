@@ -32,8 +32,10 @@ export function mountGifts(elements,book,world,blower,input,ads){
  function refresh(){
   if(abort.signal.aborted)return;
   schedule();
-  button.hidden=!book.data.pending;
-  button.textContent='선물이 도착했어요'+(book.data.pending>1?' · '+book.data.pending+'개':'');
+  if(!book.data.pending)book.welcomeDue=false;
+  const available=book.data.pending-Number(!!book.welcomeDue);
+  button.hidden=available<=0;
+  button.textContent='선물이 도착했어요'+(available>1?' · '+available+'개':'');
   if(inspected)hint.textContent=giftGuide(book.rules);
   else hint.textContent=[world.appearance.shapeId,world.appearance.materialId].filter(id=>book.has(id)).map(id=>GIFTS[id]+' '+book.left(id)).join(' · ');
  }
@@ -133,7 +135,7 @@ export function mountGifts(elements,book,world,blower,input,ads){
    }
    refresh();
   },
-  refresh,syncProgress,
+  refresh,syncProgress,choose,
   dispose(){meter?.replaceChildren();ad.hidden=true;clearTimeout(timer);revision++;abort.abort();blower.canCollect=blower.onMeter=null;if(dialog.open)dialog.close();list.replaceChildren();book.endWalk();}
  };
 }

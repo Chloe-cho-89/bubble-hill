@@ -343,7 +343,7 @@ i[data-icon] {display:inline-flex;align-items:center}
 
 /* BUB-42: shared hill dialog treatment */
 :root {--card-paper:#fff1df;--dusk-view:linear-gradient(165deg,#dbcde2,#ffdfbc 62%,#cbd6b8);--card-shade:#49334066;--active-plum:#946f82;--toggle-off:#e8dcd6}
-dialog.walk-card:is(#hill-soaps,#hill-shapes,#effect-room,#sound-settings,#exit-confirm) {
+dialog.walk-card:is(#hill-soaps,#hill-shapes,#effect-room,#sound-settings,#exit-confirm,#tell-room) {
  width:min(92vw,392px);max-height:92dvh;padding:16px;border-radius:24px;border:1px solid var(--trim);
  text-align:center;color:var(--ink);background:var(--card-paper);overflow:auto;font:14px var(--text)
 }
@@ -542,13 +542,13 @@ button,input,select,textarea,dialog{font-family:var(--text)}
 }
 
 /* Link sharing stays outside the full-screen start button. */
-#title-screen .send-game,#photo-room .send-game{
+#title-screen .send-game{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:154px;
  padding:0 14px;border:1px solid var(--trim);border-radius:24px;
  color:var(--ink);background:var(--paper),var(--porcelain);background-size:208px;
  font:700 14px var(--text);letter-spacing:-.025em;touch-action:manipulation}
 #title-screen .send-game{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:3}
-#photo-room .send-game{margin-top:10px}
+
 #photo-room img[src]{max-height:min(56dvh,calc(94dvh - 201px))}
 #photo-room:has(#photo-note:not(:empty)) img[src]{max-height:min(52dvh,calc(94dvh - 249px))}
 #photo-room #photo-save,#photo-room #photo-share,#photo-room #photo-close{padding-inline:10px}
@@ -563,17 +563,34 @@ button,input,select,textarea,dialog{font-family:var(--text)}
 }
 
 /* A non-modal invitation in the sky, leaving the stage and footer playable. */
-#mix-invite{position:absolute;top:76px;left:50%;transform:translateX(-50%);width:min(302px,94%);
+:is(#mix-invite,#welcome-invite){position:absolute;top:76px;left:50%;transform:translateX(-50%);width:min(302px,94%);
  display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px;border:1px solid var(--trim);
  border-radius:22px;background:var(--paper),var(--porcelain);background-size:208px;
  color:var(--ink);text-align:center;box-shadow:var(--soft-shadow)}
-#mix-question{grid-column:1/-1;margin:0;font:16px/21px var(--text);letter-spacing:-.025em}
-#mix-invite button{min-height:44px;padding:0 4px;font:700 14px var(--text);color:var(--ink);
+:is(#mix-question,#welcome-line){grid-column:1/-1;margin:0;font:16px/21px var(--text);letter-spacing:-.025em}
+:is(#mix-invite,#welcome-invite) button{min-height:44px;padding:0 4px;font:700 14px var(--text);color:var(--ink);
  border-radius:22px;letter-spacing:-.03em;white-space:nowrap}
-#mix-now{background:var(--paper),var(--apricot);background-size:208px,cover}
-#mix-later{background:var(--card-paper);border:1px solid var(--trim)}
-.stage:has(#mix-invite:not([hidden])) #gift-progress{top:74px;left:auto;right:14px}
-#records:not([hidden])~#mix-invite{top:108px}
+:is(#mix-now,#welcome-now){background:var(--paper),var(--apricot);background-size:208px,cover}
+:is(#mix-later,#welcome-later){background:var(--card-paper);border:1px solid var(--trim)}
+.stage:has(:is(#mix-invite,#welcome-invite):not([hidden])) #gift-progress{top:74px;left:auto;right:14px}
+#records:not([hidden])~:is(#mix-invite,#welcome-invite){top:108px}
 @media(max-height:670px){
- #mix-invite{top:68px;padding:6px;gap:4px}
+ :is(#mix-invite,#welcome-invite){top:68px;padding:6px;gap:4px}
+}
+
+#hill-send{position:absolute;top:12px;left:63px;width:44px;height:44px;padding:0;display:grid;place-items:center;
+ background:var(--paper),var(--porcelain);background-size:208px;border:1px solid var(--trim);color:var(--ink)}
+dialog#tell-room.walk-card{width:min(308px,94%);padding:16px;text-align:center}
+#tell-room img{width:100%;border-radius:14px;display:block}
+#tell-room p{font-size:14px;letter-spacing:-.045em;word-break:keep-all}
+dialog#tell-room.walk-card button{min-height:44px;padding:6px 17px;width:auto;margin:0}
+#welcome-line svg{vertical-align:middle;margin-right:4px}
+#world #gift-open{position:relative;box-shadow:0 0 13px 3px rgb(255 181 88 / 50%)}
+#gift-open::before,#gift-open::after{content:"";position:absolute;width:13px;height:13px;
+ background:rgb(243 164 73);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+#gift-open::before{left:-10px;top:2px}
+#gift-open::after{right:-9px;bottom:5px}
+@keyframes present-light{to{filter:brightness(1.09);box-shadow:0 0 19px 5px rgb(255 181 88 / 68%)}}
+@media(prefers-reduced-motion:no-preference){
+ #world #gift-open{animation:present-light 2.6s ease-in-out infinite alternate}
 }

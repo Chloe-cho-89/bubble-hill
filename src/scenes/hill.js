@@ -1,3 +1,5 @@
+import { walkClock } from '../gifts.js';
+import { nearby } from '../world/math.js';
 import { advanceChallang,newChallang } from '../art/friends.js';
 import { colorInvitation } from '../core/first-walk.js';
 import { mountGifts } from './gifts.js';
@@ -33,18 +35,33 @@ export function paintHillNotice(view,notice,portrait,time,reduced,invite){
 }
 
 export function snapshotCanvas(source){
- const scale=960/Math.max(source.width,source.height);
- if(!(scale<1)||!source.ownerDocument?.createElement)return source;
+ if(!source.ownerDocument?.createElement)return source;
+ const edge=Math.min(source.width,source.height);
+ const pad=edge*.026,foot=edge*.102;
+ const width=source.width+2*pad,height=source.height+pad+foot;
+ const scale=Math.min(1,960/Math.max(width,height));
  const frame=source.ownerDocument.createElement('canvas');
- frame.width=Math.max(1,Math.round(source.width*scale));
- frame.height=Math.max(1,Math.round(source.height*scale));
- frame.getContext('2d').drawImage(source,0,0,frame.width,frame.height);
+ frame.width=Math.round(width*scale);frame.height=Math.round(height*scale);
+ const c=frame.getContext('2d');
+ c.scale(frame.width/width,frame.height/height);
+ c.fillStyle='#fff8ea';c.fillRect(0,0,width,height);
+ c.drawImage(source,pad,pad,source.width,source.height);
+ const font=edge*.041,y=height-foot/2,x=width-pad;
+ c.font=font+'px HillText,sans-serif';c.textAlign='right';c.textBaseline='middle';
+ c.fillStyle='#503347';
+ const title='언덕 위의 비눗방울';
+ c.fillText(title,x,y);
+ const center=x-c.measureText(title).width-font*.9;
+ c.beginPath();c.arc(center,y,font*.56,0,2*Math.PI);
+ c.fillStyle='#cce4f4';c.fill();c.strokeStyle='#cca8c2';c.lineWidth=font*.055;c.stroke();
+ c.beginPath();c.arc(center-font*.19,y-font*.2,font*.16,0,2*Math.PI);
+ c.fillStyle='white';c.fill();
  return frame;
 }
 export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null,answer=null){
  const viewport=createViewport(elements.canvas),world=new HillWorld(),renderer=new HillRenderer(viewport,art);
  const book=selection?.gifts;
- const welcome=book?.startWalk();
+ book?.startWalk();
  if(selection)applyCharacter(world,selection);
  world.shapePreference=selection?.shapePreference;
  if(book?.has(selection.shapeId))world.appearance.shapeId=selection.shapeId;
@@ -78,7 +95,7 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null,a
  syncMode();
  const input=bindMovement(elements,world,renderer,viewport,bubbles);
  const gifts=mountGifts(elements,book,world,bubbles,input,selection?.giftAds);
- welcome?.then(()=>gifts?.refresh());
+
  const effects=mountEffectCard(elements,world,book,gifts,input,selection?.giftAds);
  const soapDialog=elements['hill-soaps'];
  const soaps=mountSoapCollection({button:elements['browse-soaps'],dialog:soapDialog,storage,
@@ -118,6 +135,18 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null,a
  listenExit(elements.records,'click',event=>{event.stopPropagation();bubbles.toggleChip();syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);});
  listenExit(window,'bubble-hill:before-update',()=>{bubbles.cancel();bubbles.save();});
  const soundDialog = elements['sound-settings'];
+ const tell=elements['tell-room'];
+ listenExit(elements['hill-send'],'click',()=>{
+  if(tell.open)return;
+  input.clear();
+  const image=tell.querySelector('img');
+  image.onload=()=>{image.hidden=false;};
+  image.onerror=()=>{image.hidden=true;};
+  image.src=image.dataset.src;
+  tell.showModal();
+ });
+ listenExit(elements['tell-close'],'click',()=>tell.close());
+ abortExit.signal.addEventListener('abort',()=>{if(tell?.open)tell.close();});
  const photo = elements['photo-room'];
  let photoURL, photoFile;
  if (photo) {
@@ -205,10 +234,22 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null,a
  listenExit(elements['exit-yes'],'click',()=>{if(exitDialog.open){exitDialog.close();onExit();}});
  const invite=elements['mix-invite'];
  const offer=answer?colorInvitation():null;
+ const present=elements['welcome-invite'];
+ let mixing=false;
+ function dismissWelcome(){
+  if(!present||present.hidden)return;
+  present.hidden=true;
+  book.welcomeDue=false;
+  gifts.refresh();
+ }
+ listenExit(elements['welcome-now'],'click',()=>{dismissWelcome();gifts.choose();});
+ listenExit(elements['welcome-later'],'click',()=>{dismissWelcome();elements.canvas.focus();});
  if(offer){
   const respond=mix=>{
    if(invite.hidden)return;
    invite.hidden=true;
+   mixing=mix;
+   if(book)book.offerAfter=performance.now()+10000;
    answer(mix);
   };
   listenExit(elements['mix-now'],'click',()=>respond(true));
@@ -229,11 +270,25 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null,a
  world.challang=newChallang();
  const drawScene=()=>{
   renderer.draw(world,(r,m)=>queueHoopBubbles(r,bubbles,m));
-  paintHillNotice(viewport,elements['bubble-notice'],world.portrait,bubbles.time,motion?.matches,invite);
+  paintHillNotice(viewport,elements['bubble-notice'],world.portrait,bubbles.time,motion?.matches,present&&!present.hidden?present:invite);
  };
- const paused=()=>!!(selection?.giftAds?.busy||elements['gift-room']?.open||elements['effect-room']?.open||dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||photo?.open);
+ const paused=()=>!!(selection?.giftAds?.busy||elements['gift-room']?.open||elements['effect-room']?.open||dialog?.open||soapDialog?.open||exitDialog?.open||soundDialog?.open||tell?.open||photo?.open);
+ const clock=book?walkClock(book,()=>gifts?.refresh()):null;
+ const syncClock=()=>clock?.(!document.hidden&&!paused(),true);
+ if(clock){
+  syncClock();
+  listenExit(document,'visibilitychange',syncClock);
+  listenExit(window,'pagehide',()=>clock(false,true));
+  listenExit(window,'pageshow',syncClock);
+  if(globalThis.MutationObserver){
+   const observer=new MutationObserver(syncClock);
+   for(const modal of document.querySelectorAll('dialog'))observer.observe(modal,{attributes:true,attributeFilter:['open']});
+   abortExit.signal.addEventListener('abort',()=>observer.disconnect());
+  }
+ }
  const stop=startLoop(dt=>{
   world.portrait=paused();
+  clock?.(!world.portrait);
   if(world.portrait){
    advanceChallang(world.challang,0,world,true,motion?.matches);
    return;
@@ -241,15 +296,23 @@ export function mountHill(elements,art,selection=null,onExit=()=>{},audio=null,a
   renderer.advanceDistance(dt,motion?.matches);input.update(dt);bubbles.update(dt);
   world.blowing=bubbles.active||bubbles.pending>0;
   advanceChallang(world.challang,dt,world,false,motion?.matches);
-  if(offer?.(bubbles.totalEmitted,input.busy||world.blowing||world.moving||renderer.elapsed<.6||bubbles.noticeUntil>bubbles.time)){
-   invite.hidden=false;
+  const busy=input.busy||world.blowing||world.moving||renderer.elapsed<.6||bubbles.noticeUntil>bubbles.time;
+  if(present&&!book?.welcomeDue)present.hidden=true;
+  if(offer?.(bubbles.totalEmitted,busy||!!(present&&!present.hidden)))invite.hidden=false;
+  if(present&&book?.welcomeDue&&!busy&&invite.hidden&&performance.now()>=(book.offerAfter??0)){
+   present.hidden=false;
   }
-  const distance=Math.hypot(world.x-HILL_EXIT.x,world.z-HILL_EXIT.z);
+  const sign=nearby(HILL_EXIT,world);
+  const distance=Math.hypot(world.x-sign.x,world.z-sign.z);
   if(distance>HILL_EXIT.rearm)armed=true;
   if(armed&&distance<HILL_EXIT.enter){armed=false;askExit();}
  },()=>{
   syncRecordDisplay(elements.records,bubbles,elements['bubble-notice']);
   gifts?.syncProgress();drawScene();elements.blow?.classList.toggle('pressed',bubbles.active);});
- return {world,bubbles,dispose(){clearTimeout(helpTimer);abortExit.abort();gifts?.dispose();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}effects?.dispose();elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
+ return {world,bubbles,dispose(){
+  clock?.(false,true);
+  if(present)present.hidden=true;
+  if(book&&!mixing)book.welcomeDue=false;
+  clearTimeout(helpTimer);abortExit.abort();gifts?.dispose();soaps.dispose();if(soundDialog?.open)soundDialog.close();if(exitDialog?.open)exitDialog.close();stop();browse?.removeEventListener('click',openFitting);dialog?.removeEventListener('close',closeFitting);fitting?.dispose();if(dialog?.open){dialog.close();dialog.replaceChildren();}effects?.dispose();elements.mode?.removeEventListener('click',changeMode);elements.risk?.removeEventListener('change',changeRisk);input.dispose();viewport.dispose()}};
 }
 

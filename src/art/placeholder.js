@@ -1,8 +1,13 @@
+import { nearby,TILE_SIZE } from '../world/math.js';
 import { drawFriend } from './friends.js';
 import { hatch, hillPaper, stamp, hillTones } from './pencil.js';
 import { HILL_EXIT } from '../config.js';
 export function createScenery(){const scene={landmarks:[]};(function(){
   for(let i=0;i<14;i++){const a=i*Math.PI*2/14,r=i%3===1||i===6?9:12.6;this.landmarks.push({x:Math.sin(a)*r,z:Math.cos(a)*r,type:i===6?1:i%3,scale:.8+(i%4)*.18});}
+  this.trail=Array.from({length:44},(_,i)=>{
+    const t=i/44;
+    return {x:(t-.5)*TILE_SIZE,y:.01,z:1.6+2.7*Math.sin(2*Math.PI*t)+.12*(i%2)};
+  });
   this.flowers=Array.from({length:90},(_,i)=>{const a=i*2.39996,r=2+Math.sqrt(i/90)*5.7;return{x:Math.sin(a)*r,z:Math.cos(a)*r,size:.03+(i%3)*.012};});
 }).call(scene);return scene;}
 export function drawBackground(m){hillPaper(this,m);}
@@ -70,33 +75,36 @@ function drawWoodenSign(ctx, board, foot, size, facingLeft, tones) {
 
 export function drawScenery(m){
   const tones=hillTones(m.landscape);
-  const board = this.project({...HILL_EXIT, y:1.05});
-  const foot = this.project({...HILL_EXIT, y:0});
+  const sign=nearby(HILL_EXIT,m);
+  const board = this.project({...sign, y:1.05});
+  const foot = this.project({...sign, y:0});
   if (board && foot) {
     const size = Math.max(12, Math.min(26, board.scale * .36));
-    const facingLeft = HILL_EXIT.x * this.right.x + HILL_EXIT.z * this.right.z < 0;
-    this.queueProp(HILL_EXIT, 3.25 * size / board.scale, m, () => {
+    const facingLeft = (sign.x-m.x) * this.right.x + (sign.z-m.z) * this.right.z < 0;
+    this.queueProp(sign, 3.25 * size / board.scale, m, () => {
       this.queue.push({d:board.d, draw:() => drawWoodenSign(this.ctx, board, foot, size, facingLeft, tones)});
     });
   }
-  // Soft stepping stones describe a small circular walking area.
-  for(let i=0;i<42;i++){const a=i*Math.PI*2/42;this.blob({x:Math.sin(a)*5.6,y:.01,z:Math.cos(a)*5.6},.11,.035,tones.stones);}
+  for(const stone of this.trail)this.blob(nearby(stone,m),.13,.04,tones.stones);
   const plant=(o,kind,height,aspect,color)=>{
     const p=this.project({...o,y:0});
     if(!p)return;
     const h=p.scale*height,w=h*aspect;
-    if(kind==='flower'&&p.x<155&&p.y>this.h-70)return;
+
     if(p.x+w/2<0||p.x-w/2>this.w||p.y-h>this.h)return;
-    this.queue.push({d:p.d,draw:()=>stamp(this.ctx,kind,p.x,p.y-h*.42,w,h,color,tones)});
+    this.queue.push({d:p.d,propOpacity:o.fade,draw:()=>stamp(this.ctx,kind,p.x,p.y-h*.42,w,h,color,tones)});
   };
-  for(const f of this.flowers)plant(f,'flower',f.size*4.8,.89,tones.flowers[Math.round(f.x*f.x)%3]);
-  for(const o of this.landmarks)this.queueProp(o,Math.max(1.5,o.scale),m,()=>{
-    if(o.type===0)plant(o,'tree',3.15*o.scale,.8,o.x<0?tones.treeLeft:tones.treeRight);
+  for(const f of this.flowers)plant(nearby(f,m),'flower',f.size*4.8,.89,tones.flowers[Math.round(f.x*f.x)%3]);
+  for(const original of this.landmarks){
+   const o=nearby(original,m);
+   this.queueProp(o,Math.max(1.5,o.scale),m,()=>{
+    if(o.type===0)plant(o,'tree',3.15*o.scale,.8,original.x<0?tones.treeLeft:tones.treeRight);
     else if(o.type===1){
       plant(o,'rock',.81*o.scale,1.65,tones.rock);
       plant({...o,x:o.x+.58,z:o.z+.24},'rock',.46,1.58,tones.pebble);
     }else plant(o,'tree',1.86*o.scale,1.04,tones.bush);
   });
+  }
   if(m.target){this.blob({x:m.target.x,y:.015,z:m.target.z},.22,.06,'#fff8e4a0');}
 
 }

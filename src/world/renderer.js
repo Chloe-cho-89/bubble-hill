@@ -10,14 +10,14 @@ export class HillRenderer extends OrbitCamera {
   const distance = Math.hypot(prop.x-world.x-along*dx, prop.z-world.z-along*dz);
   const target = distance <= radius + SCENERY_FADE.pathMargin ? SCENERY_FADE.opacity : 1;
   this.propFade ??= new WeakMap();
-  const previous = this.propFade.get(prop);
+  const previous = this.propFade.get(prop.origin??prop);
   const step = previous ? Math.max(0,world.time-previous.time)*(1-SCENERY_FADE.opacity)/SCENERY_FADE.seconds : 1;
   const opacity = previous ? previous.opacity + Math.max(-step,Math.min(step,target-previous.opacity)) : target;
-  this.propFade.set(prop,{opacity,time:world.time});
+  this.propFade.set(prop.origin??prop,{opacity,time:world.time});
   const start = this.queue.length;
   enqueue();
-  for(let i=start;i<this.queue.length;i++) this.queue[i].propOpacity = opacity;
- } blob(p,rx,ry,color){const v=this.project(p);if(!v)return;this.queue.push({d:v.d,draw:()=>{const ctx=this.ctx;ctx.beginPath();ctx.ellipse(v.x,v.y,Math.max(.2,rx*v.scale),Math.max(.2,ry*v.scale),0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}});}
+  for(let i=start;i<this.queue.length;i++) this.queue[i].propOpacity = opacity*(prop.fade??1);
+ } blob(p,rx,ry,color){const v=this.project(p);if(!v)return;this.queue.push({d:v.d,propOpacity:p.fade,draw:()=>{const ctx=this.ctx;ctx.beginPath();ctx.ellipse(v.x,v.y,Math.max(.2,rx*v.scale),Math.max(.2,ry*v.scale),0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}});}
  shadow(point,rx,ry,ink){
   const p=this.project(point);if(!p)return;
   this.queue.push({d:p.d,draw:()=>{
