@@ -541,14 +541,6 @@ button,input,select,textarea,dialog{font-family:var(--text)}
  .hill-options span{width:29px;height:29px}
 }
 
-/* Link sharing stays outside the full-screen start button. */
-#title-screen .send-game{
- display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:154px;
- padding:0 14px;border:1px solid var(--trim);border-radius:24px;
- color:var(--ink);background:var(--paper),var(--porcelain);background-size:208px;
- font:700 14px var(--text);letter-spacing:-.025em;touch-action:manipulation}
-#title-screen .send-game{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:3}
-
 #photo-room img[src]{max-height:min(56dvh,calc(94dvh - 201px))}
 #photo-room:has(#photo-note:not(:empty)) img[src]{max-height:min(52dvh,calc(94dvh - 249px))}
 #photo-room #photo-save,#photo-room #photo-share,#photo-room #photo-close{padding-inline:10px}
@@ -558,7 +550,6 @@ button,input,select,textarea,dialog{font-family:var(--text)}
 #manual-link button{min-height:44px}
 :root{--link-dim:#37233d66}
 @media(max-height:530px){
- #title-screen .send-game{left:auto;right:10px;transform:none;bottom:6px}
  #photo-room img[src]{min-height:90px;object-fit:contain}
 }
 
